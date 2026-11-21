@@ -218,3 +218,29 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Internal
+internal/
+
+# Data
+data/raw/*
+data/formatted/*
+data/processed/*
+!data/*/.gitkeep
+!data/processed/manifest.csv
+!data/processed/splits.csv
+
+# Run Artifacts
+output/inbox/*
+!output/inbox/.gitkeep
+output/runs/*/best/
+
+# LaTeX Build
+docs/report/*.aux
+docs/report/*.bbl
+docs/report/*.blg
+docs/report/*.fdb_latexmk
+docs/report/*.fls
+docs/report/*.out
+docs/report/*.synctex.gz
+docs/report/paper.pdf

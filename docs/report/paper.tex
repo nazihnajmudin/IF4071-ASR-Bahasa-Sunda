@@ -1,0 +1,970 @@
+\ifdefined\pdfoutput\pdfoutput=1\fi % forces arXiv to process this file with pdflatex instead of DVI-producing "latex"; see README section "Final submission"
+% This template has been tested with IEEEtran of 2015.
+
+% !TeX spellcheck = en-US
+% LTeX: language=en-US
+% !TeX encoding = utf8
+% !TeX program = lualatex
+% !BIB program = bibtex
+% -*- coding:utf-8 mod:LaTeX -*-
+% Generated with generator-latex-template 2026.11.20 for latextemplates/ieee-enhanced
+%
+% vvvvvvvv  The content starts at \begin{document}.
+%           Everything above is the preamble: document class, packages, and settings.
+
+% IEEEtran selects Times (ptm; Palatino, ppl, for compsoc journals) while loading, before fontspec can.
+% Without these shapes, LuaLaTeX warns "Font shape `TU/ptm/m/n' undefined" and substitutes Latin Modern.
+\ifdefined\directlua
+  \DeclareFontFamily{TU}{ptm}{}
+  \DeclareFontShape{TU}{ptm}{m}{n}{<-> "[texgyretermes-regular.otf]:mode=node;script=latn;+tlig;"}{} % chktex 18
+  \DeclareFontShape{TU}{ptm}{m}{it}{<-> "[texgyretermes-italic.otf]:mode=node;script=latn;+tlig;"}{} % chktex 18
+  \DeclareFontShape{TU}{ptm}{bx}{n}{<-> "[texgyretermes-bold.otf]:mode=node;script=latn;+tlig;"}{} % chktex 18
+  \DeclareFontShape{TU}{ptm}{bx}{it}{<-> "[texgyretermes-bolditalic.otf]:mode=node;script=latn;+tlig;"}{} % chktex 18
+  \DeclareFontFamily{TU}{ppl}{}
+  \DeclareFontShape{TU}{ppl}{m}{n}{<-> "[texgyrepagella-regular.otf]:mode=node;script=latn;+tlig;"}{} % chktex 18
+  \DeclareFontShape{TU}{ppl}{m}{it}{<-> "[texgyrepagella-italic.otf]:mode=node;script=latn;+tlig;"}{} % chktex 18
+  \DeclareFontShape{TU}{ppl}{bx}{n}{<-> "[texgyrepagella-bold.otf]:mode=node;script=latn;+tlig;"}{} % chktex 18
+  \DeclareFontShape{TU}{ppl}{bx}{it}{<-> "[texgyrepagella-bolditalic.otf]:mode=node;script=latn;+tlig;"}{} % chktex 18
+\fi
+
+% DO NOT DOWNLOAD IEEEtran.cls - Use the one of your LaTeX distribution
+\documentclass[conference,a4paper,english]{IEEEtran}[2015/08/26]
+
+% Balance the columns on the last page using the flushend package (see https://ctan.org/pkg/flushend).
+% It needs no command in the text.
+% The balance package (see https://ctan.org/pkg/balance) needs \balance in the first column of the last page, otherwise it warns "You have called \balance in second column".
+% The pbalance package (see https://ctan.org/pkg/pbalance) does not work together with stfloats, which is loaded for \fnbelowfloat.
+% IEEEtran's own way is \IEEEtriggeratref, see the bibliography section at the end of this file.
+\usepackage{flushend}
+% flushend activates its balancing output routine only right before the final \clearpage, which is too late in some documents (e.g., the German example paper under LuaLaTeX): the last page is shipped out before. Thus, \flushcolsend activates it already here.
+% flushend only balances when the text of the last page reaches the second column.
+% If the text ends in the first column, end that column and put an empty box into the second one, so that flushend distributes the text over both columns.
+\makeatletter
+\AtEndDocument{\flushcolsend\if@firstcolumn\ifdim\pagetotal>\z@\newpage\hbox to\columnwidth{}\fi\fi}
+\makeatother
+
+\usepackage{iftex}
+
+% lineno is loaded by mindflow (used in the examples). It checks \@parboxrestore when it is loaded and warns
+% "Command \@parboxrestore has changed" if another package has patched the command before; loaded here first.
+\usepackage{lineno}
+
+% backticks (`) are rendered as such in verbatim environments.
+% See the following links for details:
+%   - https://tex.stackexchange.com/a/341057/9075
+%   - https://tex.stackexchange.com/a/47451/9075
+%   - https://tex.stackexchange.com/a/166791/9075
+\usepackage{upquote}
+
+% Set English as the language and allow to write hyphenated"=words
+%
+% Even though `american`, `english` and `USenglish` are synonyms for babel package (according to https://tex.stackexchange.com/questions/12775/babel-english-american-usenglish), the llncs document class is prepared to avoid the overriding of certain names (such as "Abstract." -> "Abstract" or "Fig." -> "Figure") when using `english`, but not when using the other 2.
+% english has to go last to set it as the default language
+% ngerman tidak selalu terpasang (texlive-lang-german)
+\IfFileExists{ngerman.ldf}{\usepackage[ngerman,main=english]{babel}}{\usepackage[main=english]{babel}}
+% babel replaces IEEEtran's "Fig." by "Figure"; the IEEE Editorial Style Manual asks for "Fig. 1." in captions
+\addto\captionsenglish{\renewcommand{\figurename}{Fig.}}
+%
+% Hint by http://tex.stackexchange.com/a/321066/9075 -> enable "= as dashes
+\IfFileExists{ngerman.ldf}{\addto\extrasenglish{\languageshorthands{ngerman}\useshorthands{"}}}{} % chktex 18
+
+% Links behave as they should. Enables "\url{...}" for URL typesettings.
+% Allow URL breaks also at a hyphen, even though it might be confusing: Is the "-" part of the address or just a hyphen?
+% See https://tex.stackexchange.com/a/3034/9075.
+\usepackage[hyphens]{url}
+
+% When activated, use text font as URL font, not the monospaced one.
+% For all options see https://tex.stackexchange.com/a/261435/9075.
+% \urlstyle{same}
+
+% Allow URL breaks after any character, so that long URLs do not run into the margin.
+% Loaded before biblatex, so that the biblatex settings of the URL penalties stay.
+% See https://ctan.org/pkg/xurl.
+\usepackage{xurl}
+
+% nicer // - solution by http://tex.stackexchange.com/a/98470/9075
+% DO NOT ACTIVATE -> prevents line breaks
+%\makeatletter
+%\def\Url@twoslashes{\mathchar`\/\@ifnextchar/{\kern-.2em}{}}
+%\g@addto@macro\UrlSpecials{\do\/{\Url@twoslashes}}
+%\makeatother
+
+%% !!! If you change the font, be sure that words such as "workflow" can
+%% !!! still be copied from the PDF. If this is not the case, you have
+%% !!! to use glyphtounicode (pdflatex only). See the comment at \input{glyphtounicode}.
+%%
+%% Background: "workflow" contains "fl" which is a ligature, which in turn
+%%             is rendered as one character in the PDF and needs to be split
+%%             whily copying.
+
+\ifluatex
+  \usepackage[no-math]{fontspec}
+  \usepackage{unicode-math}
+  % newtxtext and newtxmath are for pdflatex. Under LuaLaTeX, newtxtext replaces the fonts set below by TeX Gyre Termes X without TeX ligatures (`` and '' appear as two single quotes, e.g., in the bibliography); newtxmath clashes with unicode-math.
+  \newcommand{\ltgPdflatexOnlyError}[2]{\GenericError{}{#1 loaded under LuaLaTeX}{}{Remove \string\usepackage{#1}: the fonts are set with fontspec in paper.tex (search for \string#2).}}
+  \IfPackageLoadedTF{newtxtext}{\ltgPdflatexOnlyError{newtxtext}{\setmainfont}}{}
+  \AddToHook{package/newtxtext/before}{\ltgPdflatexOnlyError{newtxtext}{\setmainfont}}
+  \IfPackageLoadedTF{newtxmath}{\ltgPdflatexOnlyError{newtxmath}{\setmathfont}}{}
+  \AddToHook{package/newtxmath/before}{\ltgPdflatexOnlyError{newtxmath}{\setmathfont}}
+
+  % IEEEtran's fonts (Times, Helvetica, Courier) as OpenType: fontspec would otherwise typeset the paper in Latin Modern
+  \setmainfont{TeX Gyre Termes}
+  \setsansfont{TeX Gyre Heros}
+  \setmonofont{TeX Gyre Cursor}
+  % Math (and siunitx numbers) in the matching math font; unicode-math would use Latin Modern Math otherwise
+  \setmathfont{TeX Gyre Termes Math}
+  % compsoc journals use Palatino
+  \makeatletter
+  \@IEEEcompsocnotconfonly{\setmainfont{TeX Gyre Pagella}\setmathfont{TeX Gyre Pagella Math}}
+  \makeatother
+
+  % Enable proper ligatures for English documents (German documents use autotype, see ADR-0008)
+  % For more information see https://ctan.org/pkg/selnolig
+  % The language has to be named: without it, selnolig loads no rules (acmart and scrbook do not pass "english" as a class option)
+  \usepackage[english]{selnolig}
+\else
+  % use nicer font for code
+  \usepackage[zerostyle=b,scaled=.75]{newtxtt}
+
+  % Has to be loaded AFTER any font packages. See https://tex.stackexchange.com/a/2869/9075.
+  \usepackage[T1]{fontenc}
+\fi
+
+% Character protrusion and font expansion. See http://www.ctan.org/tex-archive/macros/latex/contrib/microtype/
+
+\usepackage[
+  babel=true, % Enable language-specific kerning. Take language-settings from the language of the current document (see Section 6 of microtype.pdf)
+  expansion=alltext,
+  protrusion=alltext-nott, % Ensure that at listings, there is no change at the margin of the listing
+  % In the standard configuration, this template is always in the final mode, so this option only makes a difference if "pros" use the draft mode
+  final % Always enable microtype, even if in draft mode. This helps finding bad boxes quickly.
+]{microtype}
+
+% \texttt{test -- test} keeps the "--" as "--" (and does not convert it to an en dash)
+\DisableLigatures{encoding = T1, family = tt* }
+
+%\DeclareMicrotypeSet*[tracking]{my}{ font = */*/*/sc/* }%
+%\SetTracking{ encoding = *, shape = sc }{ 45 }
+% Source: http://homepage.ruhr-uni-bochum.de/Georg.Verweyen/pakete.html
+% Deactiviated, because does not look good
+
+% Avoid orphans and widows (a single line of a paragraph left at the bottom or top
+% of a page).
+\ifdefined\directlua
+  % LuaLaTeX: lua-widow-control removes them by lengthening or shortening a paragraph
+  % by one line, instead of leaving an empty line at the bottom of the page.
+  % lua-widow-control error di TeX Live 2023, aktif di versi lebih baru
+  \IfFileExists{lua-widow-control.sty}{\ifnum\luatexversion>117 \usepackage{lua-widow-control}\fi}{}
+\else
+  % pdfLaTeX: nowidow sets \clubpenalty and \widowpenalty; using a package feels less
+  % hacky than tuning them manually.
+  \usepackage[all,defaultlines=3]{nowidow}
+\fi
+
+% Avoid a widow line being split off a displayed equation.
+\displaywidowpenalty=10000
+
+% Avoid a lone short word (or hyphenated fragment) as the last line of a paragraph.
+% LuaTeX only: impnattypo's lastparline feature vetoes the offending line break in
+% each affected paragraph. The package's pdfTeX fallback instead stretches
+% \parfillskip globally, which loosens interword spacing everywhere -- the reason
+% the package was once reverted, see
+% https://github.com/latextemplates/lncs-enhanced/issues/16
+\ifdefined\directlua
+  \usepackage[lastparline]{impnattypo}
+\fi
+
+% --- Rectangular ("block") paragraphs -------------------------------------
+% When enabled, the last line of every paragraph is stretched to the full
+% column width, so each paragraph forms a perfect rectangle. This is
+% demanding typography: paragraphs whose last line is naturally short get
+% visibly wide interword spaces, and good results usually require rewording
+% sentences until every paragraph fits (copy fitting). The lone-word tweak
+% above (impnattypo) becomes irrelevant while this is active.
+% Enable by uncommenting the \rectangularparagraphstrue line:
+\newif\ifrectangularparagraphs
+%\rectangularparagraphstrue
+\ifrectangularparagraphs
+  \setlength{\parfillskip}{0pt}      % force the last line to reach the margin
+  \setlength{\emergencystretch}{3em} % soften overfull lines this may cause
+\fi
+
+\usepackage{graphicx}
+
+% Smaller PDF: graphicscache re-encodes every included image once with Ghostscript (lossless, at most 300 dpi) and
+% caches the result in graphicscache/. It needs shell escape and an external pdflatex, so it is loaded only when the
+% document is compiled with --shell-escape; without, images are embedded as they are.
+% Doc: https://ctan.org/pkg/graphicscache
+\ExplSyntaxOn
+\sys_if_shell_unrestricted:T { \RequirePackage [ compress = flat ] { graphicscache } }
+\ExplSyntaxOff
+\makeatletter
+% graphicscache spells the Ghostscript filter "FlatEncode"; Ghostscript knows it as FlateEncode and rejects the typo.
+% Remove when https://github.com/xqms/graphicscache/issues/30 is fixed.
+\@ifpackageloaded{graphicscache}{%
+  \def\graphicscache@compress@mode{FlateEncode}%
+  % graphicscache parses the \includegraphics options itself and does not know graphicx's alt text (the markdown package sets it).
+  % Remove when https://github.com/xqms/graphicscache/issues/29 is fixed.
+  \pgfkeys{/graphicscache/alt/.code={\graphicscache@addarg{alt={\unexpanded{#1}}}}}%
+}{}
+\makeatother
+
+% Diagonal lines in a table - http://tex.stackexchange.com/questions/17745/diagonal-lines-in-table-cell
+% Slashbox is not available in texlive (due to licensing) and also gives bad results. Thus, we use diagbox
+\usepackage{diagbox}
+
+\usepackage[dvipsnames, table]{xcolor}
+% Code Listings
+\usepackage{listings}
+
+% accsupp keeps the soft-wrap arrow (see postbreak below) and the line numbers out of the copied text
+\usepackage{accsupp}
+% The line number is the argument of the last command of numberstyle
+\newcommand{\lstnocopy}[1]{\BeginAccSupp{ActualText={}}#1\EndAccSupp{}}
+
+\definecolor{eclipseStrings}{RGB}{42,0.0,255}
+\definecolor{eclipseKeywords}{RGB}{127,0,85}
+\colorlet{numb}{magenta!60!black}
+
+% JSON definition
+% Source: https://tex.stackexchange.com/a/433961/9075
+
+\lstdefinelanguage{json}{
+  basicstyle=\normalfont\ttfamily,
+  commentstyle=\color{eclipseStrings}, % style of comment
+  stringstyle=\color{eclipseKeywords}, % style of strings
+  numbers=left,
+  numberstyle=\scriptsize\lstnocopy,
+  stepnumber=1,
+  numbersep=8pt,
+  showstringspaces=false,
+  breaklines=true,
+  frame=lines,
+  % backgroundcolor=\color{gray}, %only if you like
+  string=[s]{"}{"}, % chktex 18
+  comment=[l]{:\ "}, % chktex 18
+  morecomment=[l]{:"}, % chktex 18
+  literate=
+    *{0}{{{\color{numb}0}}}{1}
+    {1}{{{\color{numb}1}}}{1}
+    {2}{{{\color{numb}2}}}{1}
+    {3}{{{\color{numb}3}}}{1}
+    {4}{{{\color{numb}4}}}{1}
+    {5}{{{\color{numb}5}}}{1}
+    {6}{{{\color{numb}6}}}{1}
+    {7}{{{\color{numb}7}}}{1}
+    {8}{{{\color{numb}8}}}{1}
+    {9}{{{\color{numb}9}}}{1}
+}
+
+\lstset{
+  % everything between (* *) is a latex command
+  escapeinside={(*}{*)}, % chktex 9
+  %
+  language=json,
+  %
+  showstringspaces=false,
+  %
+  basicstyle=\footnotesize\ttfamily,
+  %
+  commentstyle=\slshape,
+  %
+  % default: \rmfamily
+  stringstyle=\ttfamily,
+  %
+  breaklines=true,            % Lines are wrapped
+  %
+  % Mark a soft-wrapped line with a gray hook arrow that stays out of the
+  % copied and extracted text. Source: https://tex.stackexchange.com/a/649475/9075
+  postbreak=\raisebox{0ex}[0ex][0ex]{\BeginAccSupp{ActualText={}}\ensuremath{\color{gray}\hookrightarrow\space}\EndAccSupp{}},
+  %
+  breakatwhitespace=true,
+  %
+  % alternative: fixed
+  columns=flexible,
+  %
+  tabsize=2,                  % Groesse von Tabs
+  %
+  numbers=left,
+  %
+  numberstyle=\tiny\lstnocopy,
+  %
+  basewidth=.5em,
+  %
+  xleftmargin=.5cm,           % room for the line numbers; widen it for listings with 100+ lines
+  %
+  % aboveskip=0mm,
+  %
+  % belowskip=0mm,
+  %
+  captionpos=b
+}
+
+\ifpdftex
+  % pdfLaTeX: listings reads a listing byte by byte, so a UTF-8 character has to be mapped to its LaTeX command here.
+  % A character missing in this table causes "LaTeX Error: Invalid UTF-8 byte sequence (\lst@EC)" and is dropped;
+  % add it with the same pattern: {character}{{command}}1 (the 1 is the width in characters).
+  % LuaLaTeX needs no table (see \ifpdftex above). listingsutf8 helps with \lstinputlisting only.
+  % See https://stackoverflow.com/a/29260603/873282 and https://tex.stackexchange.com/a/24532/9075 for details.
+  \lstset{extendedchars=true, literate=
+      {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 % chktex 7
+      {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+      {à}{{\`a}}1 {è}{{\`e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1 % chktex 7
+      {À}{{\`A}}1 {È}{{\'E}}1 {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
+      {ä}{{\"a}}1 {ë}{{\"e}}1 {ï}{{\"i}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 % chktex 7
+      {Ä}{{\"A}}1 {Ë}{{\"E}}1 {Ï}{{\"I}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1
+      {â}{{\^a}}1 {ê}{{\^e}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {û}{{\^u}}1 % chktex 7
+      {Â}{{\^A}}1 {Ê}{{\^E}}1 {Î}{{\^I}}1 {Ô}{{\^O}}1 {Û}{{\^U}}1
+      {Ã}{{\~A}}1 {ã}{{\~a}}1 {Õ}{{\~O}}1 {õ}{{\~o}}1
+      {œ}{{\oe}}1 {Œ}{{\OE}}1 {æ}{{\ae}}1 {Æ}{{\AE}}1 {ß}{{\ss}}1
+      {ű}{{\H{u}}}1 {Ű}{{\H{U}}}1 {ő}{{\H{o}}}1 {Ő}{{\H{O}}}1
+      {ç}{{\c c}}1 {Ç}{{\c C}}1 {ø}{{\o}}1 {Ø}{{\O}}1 {å}{{\r a}}1 {Å}{{\r A}}1
+      {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ý}{{\'y}}1 {Ý}{{\'Y}}1 {ÿ}{{\"y}}1 {ł}{{\l}}1 {Ł}{{\L}}1 {ı}{{\i}}1
+      {č}{{\v c}}1 {Č}{{\v C}}1 {š}{{\v s}}1 {Š}{{\v S}}1 {ž}{{\v z}}1 {Ž}{{\v Z}}1 {ř}{{\v r}}1 {Ř}{{\v R}}1 {ě}{{\v e}}1 {Ě}{{\v E}}1 {ů}{{\r u}}1 {Ů}{{\r U}}1
+      {ş}{{\c s}}1 {Ş}{{\c S}}1 {ğ}{{\u g}}1 {Ğ}{{\u G}}1 {ą}{{\k a}}1 {Ą}{{\k A}}1 {ę}{{\k e}}1 {Ę}{{\k E}}1 {ń}{{\'n}}1 {Ń}{{\'N}}1 {ś}{{\'s}}1 {Ś}{{\'S}}1 {ź}{{\'z}}1 {Ź}{{\'Z}}1 {ż}{{\.z}}1 {Ż}{{\.Z}}1
+      {€}{{\texteuro}}1 {£}{{\pounds}}1 {§}{{\S}}1 {°}{{\textdegree}}1 {µ}{{\textmu}}1 {…}{{\dots}}1 {–}{{\textendash}}1 {—}{{\textemdash}}1 {„}{{\quotedblbase}}1 {“}{{\textquotedblleft}}1 {”}{{\textquotedblright}}1 {‚}{{\quotesinglbase}}1 {‘}{{\textquoteleft}}1 {’}{{\textquoteright}}1 {«}{{\guillemetleft}}1 {»}{{\guillemetright}}1
+  }
+\fi
+
+\lstloadlanguages{% Check dokumentation for further languages...
+  %[Visual]Basic
+  %Pascal
+  %C
+  %C++
+  %XML
+  %HTML
+}
+
+% For easy quotations: \enquote{text}
+% This package is very smart when nesting is applied, otherwise textcmds (see below) provides a shorter command
+\usepackage[autostyle=true]{csquotes}
+
+% Enable using "`quote"' - see https://tex.stackexchange.com/a/150954/9075
+\defineshorthand{"`}{\openautoquote} % chktex 18
+\defineshorthand{"'}{\closeautoquote} % chktex 18
+
+% Nicer tables (\toprule, \midrule, \bottomrule)
+\usepackage{booktabs}
+
+% Extended enumerate, such as \begin{compactenum}
+\usepackage{paralist}
+
+% Bibliopgraphy enhancements
+%  - enable \cite[prenote][]{ref}
+%  - enable \cite{ref1,ref2}
+% Alternative: \usepackage{cite}, which enables \cite{ref1, ref2} only (otherwise: Error message: "White space in argument")
+
+% Doc: http://texdoc.net/natbib
+% The IEEE Reference Guide writes reference ranges out: [1], [2], [3], not [1]-[3]
+\usepackage[%
+  square,        % for square brackets
+  comma,         % use commas as separators
+  numbers,       % for numerical citations;
+  sort           % orders multiple citations into the sequence in which they appear in the list of references;
+]{natbib}
+
+% Same fontsize as without natbib
+\renewcommand{\bibfont}{\normalfont\footnotesize}
+
+% Enable hyperlinked author names in the case of \citet
+% Source: https://tex.stackexchange.com/a/76075/9075
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\NAT@test}{\else \NAT@nm}{\else \NAT@hyper@{\NAT@nm}}{}{}
+\makeatother
+
+% To embed the bibliography into the PDF (readers can extract it, e.g., with JabRef via "Import into library" on the PDF), uncomment:
+%\usepackage{embedfile}
+%\embedfile[mimetype=application/x-bibtex,desc=BibTeX entries of all references]{paper.bib}
+
+% Self-archiving version (e.g., for your homepage): uncomment the following lines and fill in the data of the publication.
+% The package adds the copyright notice of the publisher and a link to the published version, see https://ctan.org/pkg/authorarchive.
+%\usepackage[IEEE]{authorarchive}
+%\authorsetup{
+%  key={lastname-paper-YYYY},                 % basename of the PDF (and of the .bib file)
+%  year={YYYY},
+%  publication={Proceedings of the Conference},
+%  startpage={1},
+%  doi={10.0000/00000},
+%  baseurl={https://www.example.org/papers}, % where you publish the PDF
+%  nobib,                                    % remove to embed <key>.bib (the BibTeX entry of this paper) into the PDF
+%}
+
+% Colored tables
+% --------------
+% xcolor loads the package colortbl
+%
+% Extended functions within tables
+% --------------------------------
+%%% Doc: http://mirror.ctan.org/tex-archive/macros/latex/contrib/multirow/multirow.sty
+\usepackage{multirow} % cells spanning multiple rows
+%
+%%% Doc: Documentation inside dtx Package
+\usepackage{dcolumn}  % alignment at the decimal separator
+%
+% rotating has to be loaded before tablefootnote. The template rotates pages with pdflscape (see below), but
+% packages that users add later (ctable, sidewaystable) load rotating and would then fail with
+% "Package rotating loaded after tablefootnote", so it is loaded here.
+\usepackage{rotating}
+%
+%%% Doc: https://texdoc.org/serve/tablefootnote/0
+\usepackage{tablefootnote} % \tablefootnote: a footnote inside a floating table (plain \footnote is lost there)
+%
+%%% Doc: https://ctan.org/pkg/adjustbox
+\usepackage{adjustbox} % \begin{adjustbox}{max width=\textwidth}: scales a table down only if it is wider than the text
+
+% A bit more space between the rows of a table (\extrarowheight is provided by array, which dcolumn loads)
+\setlength{\extrarowheight}{1pt}
+
+%%% Doc: http://mirror.ctan.org/tex-archive/macros/latex/contrib/supertabular/supertabular.pdf
+%\usepackage{supertabular}
+
+% tikz / pgfplots stack used by the "Figures with tikz" and "Plots with pgfplots"
+% examples. Loading pgfplots pulls in tikz.
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% longtable: tables that automatically break across page boundaries.
+\usepackage{longtable}
+
+%%% Footnotes/Endnotes ===================================================
+
+% Put footnotes below floats
+% Source: https://tex.stackexchange.com/a/32993/9075
+\usepackage{stfloats}
+\fnbelowfloat
+
+% Extended support for footnotes
+%
+%\usepackage{dblfnote}  % Two-column footnotes
+%
+% No superscript numbers in the footnote (KOMA-Script-specific):
+%\deffootnote[1.5em]{0pt}{1em}{\makebox[1.5em][l]{\bfseries\thefootnotemark}}
+%
+% Increase the spacing between footnotes:
+%\setlength{\footnotesep}{.85\baselineskip}
+%
+% Following command disables the separating line of the footnote
+%\renewcommand{\footnoterule}{}
+%
+%\addtolength{\skip\footins}{\baselineskip} % Spacing text <-> footnote
+
+% Always place footnotes at the very bottom on a \raggedbottom page
+% fnpos comes from the yafoot package
+%\usepackage{fnpos}
+%\makeFNbelow
+%\makeFNbottom
+
+% TODO (and comment) configuration
+%
+% - \todo (from zebra, todonotes, luatodonotes), or \TODO - for "normal" TODOs
+% - \todofix, or \FIXME - "important" TODOs
+% - \CITE - a claim that still needs a citation
+%
+% - \textcomment{text}{comment} - comments on a text passage (pdfcomment: highlights the text and shows the comment on hover; otherwise: the text followed by \todo{comment})
+% - \sidecomment - just puts a comment to the side. Note: \comment is the comment environment of several packages (mathdesign, mindflow, verbatim, and others); only zebra adds \comment[name]{...} as command
+%
+% - \missingfigure
+%
+% - \textmarker
+% - \modified
+% - \change      - addresses a review comment
+
+% TODOs as short inline notes with a small numbered symbol in the margin; a summary and a list of all notes follow at the end
+% Doc: https://ctan.org/pkg/zebra
+% Commands: \todo[name]{...}, \note, \fixed, \placeholder, and \comment
+% Zebra Fallback
+% zebra belum ada di TeX Live lama, catatan diganti teks berwarna inline
+\newif\ifhaszebra
+\IfFileExists{zebra.sty}{\haszebratrue}{\haszebrafalse}
+\ifhaszebra
+\usepackage[draft]{zebra} % explicit: the class option draft=false would hide all notes
+% Final version: hide all notes and the lists at the end
+% \usepackage[final]{zebra}
+% Important TODOs as own note type: \fixme{...}
+\zebranewnote{fixme}{red!80!black}
+% Missing citations as own note type: \zebrasource{...} (a note type "cite" would clash with \cite)
+\zebranewnote{source}{blue!70!black}
+\else
+\newcommand{\fallbacknote}[2]{{\color{#1}[#2]}}
+\providecommand{\todo}[2][]{\fallbacknote{orange!80!black}{TODO: #2}}
+\providecommand{\note}[2][]{\fallbacknote{green!50!black}{Note: #2}}
+\providecommand{\fixed}[2][]{\fallbacknote{gray}{Fixed: #2}}
+\providecommand{\placeholder}[2][]{\fallbacknote{violet}{#2}}
+\newcommand{\zebracomment}[2][]{\fallbacknote{blue!60!black}{Comment: #2}}
+\newcommand{\zebrafixme}[1]{\fallbacknote{red!80!black}{FIXME: #1}}
+\newcommand{\zebrasource}[1]{\fallbacknote{blue!70!black}{Source: #1}}
+\newcommand{\zebraplaceholder}[1]{\fallbacknote{violet}{#1}}
+\fi
+\newcommand{\todofix}[1]{\zebrafixme{#1}}
+\newcommand{\CITE}[1]{\zebrasource{#1}}
+\newcommand{\sidecomment}[1]{\zebracomment{#1}}
+% \comment is also the comment environment (verbatim, comment; used by mindflow and acmart), which zebra does not redefine:
+% \comment[name]{...} is a zebra note, \begin{comment} ... \end{comment} still comments out
+\makeatletter
+\AddToHook{begindocument/before}{%
+  \@ifundefined{comment}{\let\comment\zebracomment}{%
+    \let\ltg@commentenvironment\comment
+    \def\ltg@commentname{comment}%
+    \renewcommand*{\comment}{%
+      \ifx\@currenvir\ltg@commentname
+        \expandafter\ltg@commentenvironment
+      \else
+        \expandafter\zebracomment
+      \fi}}}
+\makeatother
+\newcommand{\missingfigure}[1][]{\zebraplaceholder{missing figure}}
+
+% Define default commands
+\makeatletter
+\@ifundefined{missingfigure}{\newcommand{\missingfigure}{\ldots\ missing figure \ldots}}{}
+\@ifundefined{textcomment}{\newcommand{\textcomment}[2]{#1 \todo{#2}}}{}
+\@ifundefined{sidecomment}{\newcommand{\sidecomment}[1]{\marginpar{#1}}}{}
+\@ifundefined{todo}{\newcommand{\todo}[1]{\sidecomment{#1}}}{}
+\@ifundefined{TODO}{\newcommand{\TODO}[1]{\todo{#1}}}{}
+\@ifundefined{todofix}{\newcommand{\todofix}[1]{\todo{#1}}}{}
+\@ifundefined{FIXME}{\newcommand{\FIXME}[1]{\todofix{#1}}}{}
+\@ifundefined{CITE}{\newcommand{\CITE}[1]{\todo{Citation needed: #1}}}{}
+\@ifundefined{change}{\newcommand{\change}[2]{#1 $\rightarrow$ #2}}{}
+\makeatother
+
+% Textmarker (Textfarbe rot)
+\newcommand{\textmarker}[1]{{\color{red} #1}\xspace}
+
+% Modified (Text blau)
+\newcommand{\modified}[1]{{\color{blue!60!black} #1}\xspace}
+
+% Edits and comments by several authors, each with their own color and initials (phfcc)
+% Doc: https://ctan.org/pkg/phfcc
+\usepackage{phfcc}
+\ifdefined\directlua
+  \phfSetDefaultCommentingStyle{style=rmstrikethrough} % strike through removed text across lines (LuaLaTeX only)
+\fi
+% Comments as footnotes keep the layout intact, e.g., to check page limits
+%\phfSetDefaultCommentingStyle{style=footcomments}
+% One command per author: \FA{added text}, \FA*{text to remove}, \FA[a comment], \FA!{important};
+% the initials appear once per page in the margin; the forms do not combine (\FA*[...]{...} is only a comment), so
+% write \FA*{removed}\FA[comment]. Add one line per further author with their initials.
+\phfMakeCommentingCommand[initials={FA}]{FA} % first author
+% Final version: hide all edits and comments (there is no class option for it: "final" is the default of every class)
+%\phfDisableCommentingCommands
+% Anonymous version for a double-blind review: compile paper-anon.tex (it inputs this file).
+% \anon{...} prints its text here and a gray bar in paper-anon.pdf, as acmart's \anon (class option anonymous).
+% \anon[replacement]{...} prints the replacement instead, e.g., \anon[\anonbar{6cm}]{...} or \anon[an anonymous university]{...}.
+% The bar is the one of the skeldoc package (https://ctan.org/pkg/skeldoc), drawn without loading it.
+\newif\ifanonymous
+\ifdefined\ltganonymous\anonymoustrue\fi
+\newcommand{\anonbar}[1]{\textcolor{black!7}{\rule[-.3ex]{#1}{2.1ex}}}
+\newcommand{\anon}[2][\anonbar{4cm}]{\ifanonymous#1\else#2\fi}
+
+
+\usepackage[group-minimum-digits=4,per-mode=fraction]{siunitx}
+
+% Write text in Markdown instead of LaTeX: \begin{markdown} ... \end{markdown}, or \markdownInput{chapter.md} for a whole file.
+% Doc: https://ctan.org/pkg/markdown
+% LuaLaTeX only: under pdfLaTeX, the package needs --shell-escape.
+\ifluatex
+  \usepackage[
+    citations,          % [@key] citation syntax
+    hybrid,             % pass raw LaTeX through
+    notes,              % [^label] referenced footnotes
+    inlineNotes,        % ^[inline footnote text]
+    pipeTables,         % | a | b | style tables
+    tableCaptions,      % : Caption text below a table (typeset above it, see below)
+    headerAttributes,   % {#id} identifier on a heading
+    relativeReferences, % <#id> to reference an id defined via {#id} (typeset by \zcref, see below)
+    hashEnumerators,    % 1) 2) 3) style enumerators
+  ]{markdown}
+  % The markdown package typesets "#" as \chapter if the class defines it (llncs does); in a paper, "#" is a section
+  % textidote: ignore begin
+  \renewcommand{\markdownRendererHeadingOne}[1]{\section{#1}}
+  \renewcommand{\markdownRendererHeadingTwo}[1]{\subsection{#1}}
+  \renewcommand{\markdownRendererHeadingThree}[1]{\subsubsection{#1}}
+  % textidote: ignore end
+  % Table captions above the table, as for all other tables (the markdown package puts them below)
+  \makeatletter
+  \ExplSyntaxOn
+  \markdownSetup{rendererPrototypes={
+        table = {
+            \markdownLaTeXTable={}
+            \markdownLaTeXTableAlignment={}
+            % begin and end in nested order, so ChkTeX finds the pairs
+            \IfBlankF {#1} {
+              \addto@hook\markdownLaTeXTable{\begin{table}\centering\caption{#1}}
+              \seq_map_inline:Nn \l__markdown_table_identifiers_seq { \addto@hook\markdownLaTeXTable{\label{##1}} }
+            }
+            \addto@hook\markdownLaTeXTable{\begin{tabular}}
+            \markdownLaTeXTableEnd={\markdownLaTeXBottomRule\end{tabular}}
+            \IfBlankF {#1} { \addto@hook\markdownLaTeXTableEnd{\end{table}} }
+            \markdownLaTeXRowCounter=0
+            \markdownLaTeXRowTotal=#2
+            \markdownLaTeXColumnTotal=#3
+            \markdownLaTeXRenderTableRow
+          }
+      }}
+  \ExplSyntaxOff
+  \makeatother
+  % Markdown's own reference syntax <#id> typesets the bare number (\ref).
+  % Typeset it with \zcref instead, so that "<#tbl:example> shows" reads "Table 1 shows".
+  % Other links are rendered as before.
+  \ExplSyntaxOn
+  \cs_new_protected:Npn \ltg_markdown_link:nnnn #1#2#3#4
+  {
+    \tl_set:Nx \l_tmpa_tl { \tl_range:nnn {#3} { 1 } { 1 } }
+    \bool_lazy_all:nTF
+    {
+      { \str_if_eq_p:nn {#1} {#2} }
+      { \str_if_eq_p:VV \l_tmpa_tl \c_hash_str }
+      { \tl_if_empty_p:n {#4} }
+    }
+    { \exp_args:Nx \zcref { \tl_range:nnn {#3} { 2 } { -1 } } }
+    { \markdownRendererLinkPrototype {#1} {#2} {#3} {#4} }
+  }
+  \markdownSetup{ renderers = { link = { \ltg_markdown_link:nnnn {#1} {#2} {#3} {#4} } } }
+  \ExplSyntaxOff
+\fi
+
+% Enable that parameters of \zcref{}, \ref{}, \cite{}, ... are linked so that a reader can click on the number an jump to the target in the document
+\usepackage{hyperref}
+
+% Enable hyperref without colors and without bookmarks
+\hypersetup{
+  hidelinks,
+  colorlinks=true,       % Links erhalten Farben statt Kaeten
+  raiselinks=true,       % calculate real height of the link
+  allcolors=black,
+  pdfstartview=Fit,
+  breaklinks=true,       % Links ueberstehen Zeilenumbruch
+  hypertexnames=false,   % Fix jumping to algorithm line - http://tex.stackexchange.com/a/156404/9075
+}
+
+% Enable correct jumping to figures when referencing
+\usepackage[all]{hypcap}
+
+% Which template this document is based on, in the PDF properties (custom entry "Template"; shown by
+% "pdfinfo -custom" and in the document properties of most viewers). Keep it: it tells which version
+% of the template a document was built on, which helps when comparing or updating adapted files.
+\hypersetup{pdfinfo={Template={latextemplates/ieee-enhanced, generated with generator-latex-template 2026.11.20}}}
+
+% Document version from git: \gitVer is the commit (with "-dirty" when there are uncommitted changes) and
+% \versionBox a framed "Manuscript version: #<commit> - <build time>", e.g. for the footer or the title page.
+% gitver needs git and --shell-escape (add it to $pdflatex in .latexmkrc), so it is loaded only when the
+% document is compiled with --shell-escape; without, both commands are empty.
+% Without a git repository (e.g. a downloaded zip), gitver reports an error and the version reads "unknown".
+% Doc: https://ctan.org/pkg/gitver
+%\ExplSyntaxOn
+%\sys_if_shell_unrestricted:T { \RequirePackage [ noheader , nopdfinfo ] { gitver } } % chktex 26
+%\ExplSyntaxOff
+%\providecommand{\gitVer}{}
+%\providecommand{\versionBox}{}
+
+% Show how far each chapter or section is written:
+% \progress{60} below a heading draws a bar filled to 60 %.
+% The bars are hidden by default; uncomment \showprogresstrue below to show them while writing.
+% To use it, uncomment the following lines.
+% \usepackage{progressbar}
+% \newif\ifshowprogress
+% \showprogressfalse
+% % \showprogresstrue % uncomment to show the bars while writing
+% \newcommand{\progress}[1]{%
+%   \ifshowprogress
+%     \par\vspace{-.5\baselineskip}%
+%     {\parfillskip=0pt\noindent\progressbar[width=\linewidth,heighta=4pt,borderwidth=0.4pt,subdivisions=4,filledcolor=black!50]{\fpeval{#1/100}}\par}%
+%   \fi
+% }
+
+\usepackage[caption=false,font=footnotesize]{subfig}
+
+% Alternative for making subfigures:
+% Part of the caption package. See http://www.ctan.org/pkg/caption
+% Replaces the subfigure and subfig packages - see https://tex.stackexchange.com/a/13778/9075
+%
+% (subfigure is outdated. subfig is maintained, but subcaption is better)
+% See: http://tex.stackexchange.com/questions/13625/subcaption-vs-subfig-best-package-for-referencing-a-subfigure
+%\usepackage[hypcap=true]{subcaption}
+
+\usepackage[incolumn]{mindflow}
+
+% Extensions for references inside the document (\zcref{fig:sample}, ...)
+% Use \zcref{...} (and \Zcref{...} at the beginning of a sentence) instead of \ref: Type of reference included in the link
+% That means, "Figure 5" is a full link instead of just "5".
+% The names follow the document language (babel); zref-clever is compatible with tagged PDFs.
+% Each \label also sets a zref label, so \zcref works with standard \label.
+\usepackage{zref-clever}
+\zcsetup{cap, nameinlink=true}
+% \Zcref{...} is short for \zcref[S]{...}: capitalized, unabbreviated name at the beginning of a sentence
+\NewDocumentCommand{\Zcref}{s O{} m}{\IfBooleanTF{#1}{\zcref*[S,#2]{#3}}{\zcref[S,#2]{#3}}}
+% IEEE Editorial Style Manual: "Fig. 1" also at the beginning of a sentence, "Section II", "Table I";
+% equations as "(1)" in the text and as "Equation (1)" at the beginning of a sentence
+\zcLanguageSetup{english}{
+  type=figure, Name-sg=Fig., Name-pl=Figs.,
+  type=equation, Name-sg-ab={}, Name-pl-ab={},
+}
+\zcRefTypeSetup{equation}{abbrev}
+
+\usepackage{lipsum}
+
+% For demonstration purposes only
+% These packages can be removed when all examples have been deleted
+\usepackage[math]{blindtext}
+\usepackage{mwe}
+\usepackage{hologo} % logos such as \hologo{LuaLaTeX} (used in the Markdown example)
+\usepackage[realmainfile]{currfile}
+% paper-anon.tex inputs this file before currfile is loaded, so currfile takes paper-anon.tex as the current file;
+% \ltgexamplefile (set there) names the file the examples are in
+\providecommand{\ltgexamplefile}{\currfilename}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings,breakable}
+% Required for proper example rendering in the compiled PDF
+\newcount\LTGbeginlineexample
+\newcount\LTGendlineexample
+\newenvironment{ltgexample}%
+{\LTGbeginlineexample=\numexpr\inputlineno+1\relax}%
+{\LTGendlineexample=\numexpr\inputlineno-1\relax%
+  % LuaLaTeX: listings skips the lines outside firstline/lastline, but still typesets their characters above U+00FF
+  % (e.g., the table of the pdfLaTeX listings setup in the preamble shows up as a line œŒűŰ...). So every line
+  % of this file outside the example is read as empty line while the box reads the file.
+  \ifdefined\directlua
+    \directlua{
+      % Lua strings in [[...]] and a space before each parenthesis keep ChkTeX quiet; noindent keeps latexindent from flattening the Lua code
+      % \begin{noindent}
+      local file = [[\ltgexamplefile]]
+      local first, last, line = \the\LTGbeginlineexample, \the\LTGendlineexample, 0
+      luatexbase.add_to_callback ([[process_input_buffer]], function (text)
+        if status.filename:sub (-string.len (file)) == file then
+          line = line + 1
+          if line < first or line > last then return [[]] end
+        end
+        return text
+      end, [[ltgexample]])
+      % \end{noindent}
+    }%
+  \fi
+  \tcbinputlisting{%
+    listing only,
+    % Split across columns and pages. An unbreakable box overflows into the floats or the bottom margin when the floats of a page leave the narrow columns too little room
+    breakable,
+    % \currfilename (in \ltgexamplefile), not \currfilepath: a chapter is read through the import path of subfiles, which minted would prepend once more
+    listing file=\ltgexamplefile,
+    colback=green!5!white,
+    colframe=green!25,
+    coltitle=black!90,
+    coltext=black!90,
+    left=8mm,
+    title=Corresponding \LaTeX{} code of \texttt{\ltgexamplefile},
+    listing options={
+        frame=none,
+        language={[LaTeX]TeX},
+        escapeinside={},
+        firstline=\the\LTGbeginlineexample,
+        lastline=\the\LTGendlineexample,
+        firstnumber=\the\LTGbeginlineexample,
+        basewidth=.5em,
+        % break long lines even without whitespace (e.g., \includegraphics[...]{...}); otherwise they run out of the box
+        breakatwhitespace=false,
+        aboveskip=0mm,
+        belowskip=0mm,
+        numbers=left,
+        xleftmargin=0mm,
+        numberstyle=\tiny\lstnocopy,
+        numbersep=8pt%
+      }
+  }%
+  \ifdefined\directlua\directlua{luatexbase.remove_from_callback ([[process_input_buffer]], [[ltgexample]])}\fi
+}%
+
+%introduce \powerset - hint by http://matheplanet.com/matheplanet/nuke/html/viewtopic.php?topic=136492&post_id=997377
+\DeclareFontFamily{U}{MnSymbolC}{}
+\DeclareSymbolFont{MnSyC}{U}{MnSymbolC}{m}{n}
+\DeclareFontShape{U}{MnSymbolC}{m}{n}{
+  <-6>    MnSymbolC5
+  <6-7>   MnSymbolC6 % chktex 8
+  <7-8>   MnSymbolC7 % chktex 8
+  <8-9>   MnSymbolC8 % chktex 8
+  <9-10>  MnSymbolC9 % chktex 8
+  <10-12> MnSymbolC10 % chktex 8
+  <12->   MnSymbolC12%
+}{}
+\DeclareMathSymbol{\powerset}{\mathord}{MnSyC}{180}
+
+% Allows for defining commands that don't eat spaces.
+\usepackage{xspace}
+% Adds compatibility to \xspace und \enquote
+\makeatletter
+\xspaceaddexceptions{\grqq \grq \csq@qclose@i \} }
+\makeatother
+
+\newcommand{\eg}{e.g.,\ }
+\newcommand{\ie}{i.e.,\ }
+
+% Enable hyphenation at other places as the dash.
+% Example: application\hydash specific
+\makeatletter
+\newcommand{\hydash}{\penalty\@M-\hskip\z@skip}
+% Definition of "= taken from http://mirror.ctan.org/macros/latex/contrib/babel-contrib/german/ngermanb.dtx
+\makeatother
+
+% Add manual adapted hyphenation of English words
+% See https://ctan.org/pkg/hyphenex and https://tex.stackexchange.com/a/22892/9075 for details
+\input{ushyphex}
+
+% correct bad hyphenation here
+\hyphenation{
+  op-tical net-works semi-conduc-tor
+  % May not be hypphenated
+  AROMA TOSCA BPMN OASIS OMG DMTF IT DevOps
+}
+
+% lccaps provides \textlcc (lowercase caps), used by \initialism in commands.tex.
+% Doc: https://ctan.org/pkg/lccaps
+\usepackage{lccaps}
+\input{commands}
+
+\ifpdftex
+  % Enable copy and paste of text from the PDF
+  % Only required for pdflatex. It "just works" in the case of lualatex.
+  % Alternative: cmap or mmap package
+  % mmap enables mathematical symbols but does not work with the newtx font set
+  % See: https://tex.stackexchange.com/a/64457/9075
+  % Other solutions outlined at http://goemonx.blogspot.de/2012/01/pdflatex-ligaturen-und-copynpaste.html and http://tex.stackexchange.com/questions/4397/make-ligatures-in-linux-libertine-copyable-and-searchable
+  % Troubleshooting outlined at https://tex.stackexchange.com/a/100618/9075
+  %
+  % According to https://tex.stackexchange.com/q/451235/9075 this is the way to go
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+% LuaLaTeX: avoid lines running into the margin. linebreaker sets an overfull
+% paragraph again with increasing \tolerance and \emergencystretch until it fits.
+% Loaded at the end of the preamble, after all packages that change line breaking.
+% See https://ctan.org/pkg/linebreaker.
+\ifdefined\directlua
+  \usepackage{linebreaker}
+\fi
+
+% LuaLaTeX: no line break after a one-letter word such as "a" or "I".
+% chickenize inserts a penalty after each one-character word of a paragraph.
+% See https://ctan.org/pkg/chickenize. LuaLaTeX only, so pdfLaTeX skips it.
+\ifdefined\directlua
+  \usepackage{chickenize}
+  \suppressonecharbreak
+\fi
+\begin{document}
+% Enable following command if you need to typeset "IEEEpubid".
+% See https://bytefreaks.net/tag/ieeeoverridecommandlockouts for details.
+%\IEEEoverridecommandlockouts
+
+\title{Pengenalan Ucapan Otomatis Bahasa Sunda\\ dengan Audio-Language Model}
+
+% \anon{...} hides the authors in the anonymous version
+\author{%
+  \IEEEauthorblockN{\anon{Anggota A, Anggota B, Anggota C, Anggota D, Anggota E}}
+  \IEEEauthorblockA{\anon{Institut Teknologi Bandung\\
+      email@example.org}}
+}
+
+
+% use for special paper notices
+%\IEEEspecialpapernotice{(Invited Paper)}
+
+% make the title area
+\maketitle
+
+% Page numbers: enable for submissions/reviews and non-IEEE use (e.g., THU term papers).
+% Keep disabled for the IEEE camera-ready version; IEEE adds page numbers itself.
+%\pagestyle{plain}
+
+% In case you want to add a copyright statement.
+% Works only in the compsoc conference mode.
+%
+% Source: https://tex.stackexchange.com/a/325013/9075
+%
+% All possible solutions:
+%  - https://tex.stackexchange.com/a/325013/9075
+%  - https://tex.stackexchange.com/a/279134/9075
+%  - https://tex.stackexchange.com/q/279789/9075 (TikZ)
+%  - https://tex.stackexchange.com/a/200330/9075 - for non-compsocc papers
+\iffalse
+  \IEEEoverridecommandlockouts
+  \IEEEpubid{\begin{minipage}{\textwidth}\ \\[12pt] \centering
+      % IEEE\@. : after a capital letter, LaTeX takes the period for an abbreviation and sets the narrow space;
+      % \@ restores the sentence space, since the sentence ends here.
+      1551-3203 \copyright 2015 IEEE\@. % chktex 8
+      Personal use is permitted, but republication/redistribution requires IEEE permission.
+      \\
+      See \url{https://www.ieee.org/publications_standards/publications/rights/index.html} for more information.
+    \end{minipage}}
+\fi
+
+\begin{abstract}
+Abstrak.
+
+\end{abstract}
+
+% For peer review papers, you can put extra information on the cover
+% page as needed:
+% \ifCLASSOPTIONpeerreview
+% \begin{center} \bfseries EDICS Category: 3-BBND \end{center}
+% \fi
+%
+% For peerreview papers, this IEEEtran command inserts a page break and
+% creates the second title. It will be ignored for other modes.
+\IEEEpeerreviewmaketitle
+
+
+\section{Pendahuluan}
+\label{sec:pendahuluan}
+Latar belakang dan tujuan.
+
+\section{Deskripsi Korpus}
+\label{sec:korpus}
+Korpus kelompok~\cite{corpus_bagasnoor} dan korpus pair~\cite{corpus_rafenmaxxx}.
+
+\section{Teknik Pemodelan}
+\label{sec:teknik}
+
+\section{Arsitektur dan Konfigurasi Model}
+\label{sec:arsitektur}
+
+\section{Implementasi dan Preprocessing}
+\label{sec:implementasi}
+
+\section{Skenario Eksperimen}
+\label{sec:skenario}
+
+\section{Hasil dan Evaluasi}
+\label{sec:hasil}
+
+\section{Analisis Kesalahan}
+\label{sec:analisis}
+
+\section{Kesimpulan dan Keterbatasan}
+\label{sec:kesimpulan}
+
+\section{Saran Perbaikan}
+\label{sec:saran}
+
+\section*{Repository}
+Kode, transkrip, metadata, dan pembagian data: \url{https://github.com/nazihnajmudin/IF4071-ASR-Bahasa-Sunda}.
+
+%%% ===============================================================================
+%%% Bibliography
+%%% ===============================================================================
+
+% trigger a \newpage just before the given reference
+% number - used to balance the columns on the last page
+% adjust value as needed - may need to be readjusted if
+% the document is modified later
+%\IEEEtriggeratref{8}
+% The "triggered" command can be changed if desired:
+%\IEEEtriggercmd{\enlargethispage{-5in}}
+
+% Enable to reduce spacing between bibitems (source: https://tex.stackexchange.com/a/25774)
+% \def\IEEEbibitemsep{0pt plus .5pt}
+
+% IEEEtranN (the natbib compatible bst file) extended by the DOI, as the IEEE Reference Guide asks for
+\bibliographystyle{IEEEtranN-doi}
+% argument is your BibTeX string definitions and bibliography database(s)
+\bibliography{paper}
+
+
+\end{document}
