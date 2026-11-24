@@ -12,12 +12,13 @@ import pandas as pd
 
 from sunda_asr.common.io import (
     read_audio,
+    write_audio,
     read_csv,
-    read_yaml,
     write_csv,
+    read_yaml,
     write_json
 )
-from sunda_asr.common.paths import CONFIGS_DIR, DATA_FORMATTED, DATA_PROCESSED, OUTPUT_EDA
+from sunda_asr.common.paths import CONFIGS_DIR, DATA_FORMATTED, DATA_PROCESSED, DATA_RAW, OUTPUT_EDA
 
 DEFAULT_CLEANING_CONFIG: dict[str, Any] = {
     "allowed_qualities": ["good", "acceptable"],
@@ -56,7 +57,7 @@ def check_audio_valid(audio_rel_path: str, min_rms: float) -> bool:
     rms = float(np.sqrt(np.mean(np.square(waveform))))
     return rms >= min_rms
 
-def run_cleaning(config_path: Path | None, force: bool = False) -> Path:
+def run_cleaning(config_path: Path | None = None, force: bool = False) -> Path:
     """Melakukan eksekusi pembersihan data pada data yang sudah di formatkan."""
     out_manifest = DATA_PROCESSED / "manifest.csv"
     if out_manifest.exists() and not force:
@@ -97,10 +98,17 @@ def run_cleaning(config_path: Path | None, force: bool = False) -> Path:
     stats["dropped_silent_or_missing_audio"] = int((~mask_audio).sum())
     df = df[mask_audio].copy()
 
-    before_dedup = len(df)
-    df = df.drop_duplicates(subset=["speaker", "text"]).reset_index(drop=True)
-    stats["dropped_duplicates"] = before_dedup - len(df)
+    # before_dedup = len(df)
+    # df = df.drop_duplicates(subset=["speaker", "text"]).reset_index(drop=True)
+    # stats["dropped_duplicates"] = before_dedup - len(df)
     stats["final_rows"] = len(df)
+
+    print("[cleaning] Memindahkan audio dari direktori raw ke processed.")
+    for _, row in df.iterrows():
+        rel_path = row["audio_path"]
+        src_wav = DATA_FORMATTED / "audio" / rel_path
+        full_waveform, _ = read_audio(src_wav)
+        write_audio(full_waveform, DATA_PROCESSED / "audio" / "base" / rel_path)
 
     write_csv(df, out_manifest)
     write_json(stats, OUTPUT_EDA / "cleaning_summary.json")

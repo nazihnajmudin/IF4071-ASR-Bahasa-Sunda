@@ -2,7 +2,7 @@ cleaning:
   allowed_qualities: ["good", "acceptable"]
   min_duration: 0.5
   max_duration: 20.0
-  min_rms: 1e-4
+  min_rms: 1.0e-4
   lowercase: True
   normalize_e_curek: True
 
