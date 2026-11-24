@@ -1,0 +1,16 @@
+cleaning:
+  allowed_qualities: ["good", "acceptable"]
+  min_duration: 0.5
+  max_duration: 20.0
+  min_rms: 1e-4
+  lowercase: True
+  normalize_e_curek: True
+
+splitting:
+  seed: 42
+  ratios:
+    train: 0.8
+    val: 0.1
+    test: 0.1
+  stratify_by: ["corpus", "gender"]
+  min_speakers_per_split: 1
