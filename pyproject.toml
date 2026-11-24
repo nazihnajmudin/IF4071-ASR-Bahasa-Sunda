@@ -9,6 +9,7 @@ dependencies = [
     "datasets",
     "jiwer",
     "librosa",
+    "load-dotenv>=0.1.0",
     "numpy>=2.0",
     "pandas",
     "peft",

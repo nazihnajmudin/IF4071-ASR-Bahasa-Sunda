@@ -1,0 +1,8 @@
+{
+  "initial_rows": 3298,
+  "dropped_quality": 14,
+  "dropped_duration": 16,
+  "dropped_empty_text": 0,
+  "dropped_silent_or_missing_audio": 0,
+  "final_rows": 3268
+}
