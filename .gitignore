@@ -229,6 +229,7 @@ data/processed/*
 !data/*/.gitkeep
 !data/processed/manifest.csv
 !data/processed/splits.csv
+!data/processed/audio
 
 # Run Artifacts
 output/inbox/*
