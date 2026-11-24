@@ -10,16 +10,16 @@ def _resolve_processed_dir() -> Path:
     if not IS_KAGGLE:
         return REPO_ROOT / "data" / "processed"
 
-    kaggle_input = Path("/kaggle/input")
-    if kaggle_input.exists():
-        for manifest_path in kaggle_input.rglob("manifest.csv"):
-            parent = manifest_path.parent
-            if (parent / "splits.csv").exists():
-                return parent
+    for base_dir in (Path("/kaggle/working"), Path("/kaggle/input")):
+        if base_dir.exists():
+            for manifest_path in base_dir.rglob("manifest.csv"):
+                parent = manifest_path.parent
+                if (parent / "splits.csv").exists():
+                    return parent
 
     raise FileNotFoundError(
-        "Dataset processed (manifest.csv + splits.csv) di /kaggle/input tidak ditemukan."
-        "Pastikan dataset dimasukkan pada sesi notebook Kaggle sekarang!"
+        "Dataset processed (manifest.csv + splits.csv) di repository tidak ditemukan."
+        "Pastikan dataset sudah tersedia di repository!"
     )
 
 CONFIGS_DIR: Path = REPO_ROOT / "configs"
