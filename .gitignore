@@ -228,6 +228,7 @@ data/formatted/*
 data/processed/*
 !data/*/.gitkeep
 !data/processed/manifest.csv
+!data/processed/rms_vad_manifest.csv
 !data/processed/splits.csv
 !data/processed/audio
 

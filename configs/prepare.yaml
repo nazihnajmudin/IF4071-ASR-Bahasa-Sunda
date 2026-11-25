@@ -5,6 +5,7 @@ cleaning:
   min_rms: 1.0e-4
   lowercase: True
   normalize_e_curek: True
+  normalize_num: True
 
 splitting:
   seed: 42
@@ -14,3 +15,6 @@ splitting:
     test: 0.1
   stratify_by: ["corpus", "gender"]
   min_speakers_per_split: 1
+
+variant:
+  selected_variants: ["base", "enhanced"]

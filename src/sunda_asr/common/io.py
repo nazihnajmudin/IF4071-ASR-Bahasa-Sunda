@@ -69,6 +69,8 @@ def remove_dir(path: Path | str) -> None:
     target = Path(path)
     if target.exists() and target.is_dir():
         shutil.rmtree(target)
+    else:
+        print(f"[io] {path} tidak ditemukan. Penghapusan tidak dilakukan.")
 
 def touch_file(path: Path | str) -> Path:
     """Membuat sebuah file tidak berisikan sebagai penanda status selesainya suatu proses e.g. (DONE)."""
