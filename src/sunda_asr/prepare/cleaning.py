@@ -1,6 +1,6 @@
 """Cleaning: data/formatted -> data/processed (teks, filter quality, audio base)"""
 
-# TODO {Normalisasi angka, Normalisasi beberapa kata, Normalisasi Prefix}
+# TODO {Normalisasi Prefix}
  
 import re
 import unicodedata
@@ -18,7 +18,16 @@ from sunda_asr.common.io import (
     read_yaml,
     write_json
 )
-from sunda_asr.common.paths import CONFIGS_DIR, DATA_FORMATTED, DATA_PROCESSED, DATA_RAW, OUTPUT_EDA
+from sunda_asr.common.paths import CONFIGS_DIR, DATA_FORMATTED, DATA_PROCESSED, OUTPUT_EDA
+
+NUM_TO_WORDS = {
+    "2020": "dua ribu dua puluh",
+    "2025": "dua ribu dua puluh lima"
+}
+
+_NUM_PATTERN = re.compile(
+    r"\b(" + "|".join(k for k in sorted(NUM_TO_WORDS, key=len, reverse=True)) + r")\b"
+)
 
 DEFAULT_CLEANING_CONFIG: dict[str, Any] = {
     "allowed_qualities": ["good", "acceptable"],
@@ -26,18 +35,22 @@ DEFAULT_CLEANING_CONFIG: dict[str, Any] = {
     "max_duration": 20.0,
     "min_rms": 1e-4,
     "lowercase": True,
-    "normalize_e_curek": True
+    "normalize_e_curek": True,
+    "normalize_num": True
 }
 
-def normalize_text(text: str, lowercase: bool = True, normalize_e_curek: bool = True) -> str:
+def normalize_text(text: str, lowercase: bool = True, normalize_e_curek: bool = True, normalize_num: bool = True) -> str:
     """Normalisasi teks transkripsi."""
     cleaned = str(text)
+
 
     if normalize_e_curek:
         decomposed = unicodedata.normalize("NFD", cleaned) # é -> e + Mn
         cleaned = "".join(c for c in decomposed if unicodedata.category(c) != "Mn") # é -> e
     if lowercase:
         cleaned = cleaned.lower()
+    if normalize_num:
+        cleaned = _NUM_PATTERN.sub(lambda m: NUM_TO_WORDS[m.group(0)], cleaned)
 
     cleaned = re.sub(r"[^\w\s-]", " ", cleaned, flags=re.UNICODE) # Merubah tanda baca menjadi " " dan mampu memahami é karena re.UNICODE
     cleaned = cleaned.replace("_", " ") 
@@ -58,7 +71,7 @@ def check_audio_valid(audio_rel_path: str, min_rms: float) -> bool:
     return rms >= min_rms
 
 def run_cleaning(config_path: Path | None = None, force: bool = False) -> Path:
-    """Melakukan eksekusi pembersihan data pada data yang sudah di formatkan."""
+    """Mengeksekusi cleaning dengan file konfigurasi setelan sendiri atau prepare.yaml yang akan fallback ke DEFAULT_CLEANING_CONFIG jika tidak ditemukan keduanya."""
     out_manifest = DATA_PROCESSED / "manifest.csv"
     if out_manifest.exists() and not force:
         print(f"[cleaning] {out_manifest} ditemukan, proses diberhentikan.")
@@ -87,7 +100,8 @@ def run_cleaning(config_path: Path | None = None, force: bool = False) -> Path:
     df["text"] = df["text"].apply(
         lambda t: normalize_text(t, 
             lowercase=cfg["lowercase"], 
-            normalize_e_curek=cfg["normalize_e_curek"]
+            normalize_e_curek=cfg["normalize_e_curek"],
+            normalize_num=cfg["normalize_num"]
         )
     )
     mask_text = df["text"].str.len() > 0

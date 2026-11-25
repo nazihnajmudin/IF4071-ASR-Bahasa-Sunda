@@ -36,6 +36,7 @@ def assign_speaker_splits(df: pd.DataFrame,
           stratify_by: list[str],
           min_speakers_per_split: int
 ) -> pd.DataFrame:
+    """Melakukan splitting berdasarkan konfigurasi yang ditentukan."""
     speaker_df = (
         df.groupby("speaker", as_index=False).agg({col: "first" for col in stratify_by}) # Ambil hanya speaker pertama dan gender pertama untuk represntasi satu bucket.
     )
@@ -65,6 +66,7 @@ def assign_speaker_splits(df: pd.DataFrame,
     return out[SPLIT_COLUMNS]
 
 def run_splitting(config_path: Path | None = None, force: bool = False) -> Path:
+    """Mengeksekusi splitting dengan file konfigurasi setelan sendiri atau prepare.yaml yang akan fallback ke DEFAULT_SPLITTING_CONFIG jika tidak ditemukan keduanya."""
     out_split = DATA_PROCESSED / "splits.csv"
     if out_split.exists() and not force:
         print(f"[splitting] {out_split} ditemukan, proses diberhentikan.")
@@ -75,7 +77,7 @@ def run_splitting(config_path: Path | None = None, force: bool = False) -> Path:
     if cfg_file.exists():
         yaml_data = read_yaml(cfg_file)
         cfg.update(yaml_data.get("splitting", {}))
-    assert sum(cfg["ratios"].values()) - 1.0 < 1e-6, "Ratio sum for splitting is not valid (sum must be 1.0)"
+    assert sum(cfg["ratios"].values()) - 1.0 < 1e-6, "Hasil penjumlahan rasio tidak valid (jumlah harus 1.0)"
 
     manifest = read_csv( DATA_PROCESSED / "manifest.csv")
     split_df = assign_speaker_splits(manifest, **cfg)

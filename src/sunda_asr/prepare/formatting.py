@@ -10,9 +10,10 @@ from sunda_asr.common.io import (
     read_csv,
     remove_dir,
     write_audio,
-    write_csv
+    write_csv,
+    get_audio_duration
 )
-from sunda_asr.common.paths import DATA_RAW, DATA_FORMATTED
+from sunda_asr.common.paths import DATA_RAW, DATA_FORMATTED, DATA_PROCESSED
 
 MANIFEST_COLUMNS = [
     "utt_id",
@@ -136,6 +137,37 @@ def format_pair(raw_dir: Path, out_audio_dir: Path) -> list[dict]:
         )
 
     return rows
+
+def format_custom(out_manifest: Path) -> Path:
+    """Melakukan pengformatan terhadap hasil preprocessing variant."""
+
+    manifest_df = read_csv(DATA_PROCESSED / "manifest.csv")
+
+    rows: list[dict] = []
+
+    for _, row in manifest_df.iterrows():
+        rel_path = row["audio_path"]
+        sample_duration = get_audio_duration( DATA_PROCESSED / "audio" / "vad_rms" / rel_path)
+
+        rows.append(
+            {
+                "utt_id": row["utt_id"],
+                "corpus": row["corpus"],
+                "speaker": row["speaker"],
+                "gender": row["gender"],
+                "topic": row["topic"],
+                "duration": round(sample_duration, 4),
+                "quality": row["quality"],
+                "note": row["note"],
+                "text": row["text"],
+                "audio_path": rel_path
+            }
+        )
+
+    df = pd.DataFrame(rows, columns=MANIFEST_COLUMNS)
+    write_csv(df, out_manifest)
+    return out_manifest
+
 
 def run_formatting(force: bool = False) -> Path:
     """Mengeksekusi pengformatan."""

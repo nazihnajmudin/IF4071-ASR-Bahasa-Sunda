@@ -18,7 +18,7 @@ def _build_auth_url(repo_url: str, token: str | None) -> str:
     """Membangun url repository secara dinamis jika ada token atau tidak."""
     if not token or not repo_url.startswith("https://"):
         return repo_url
-    return repo_url.replace("https://", f"https://{token}@", 1)
+    return repo_url.replace("https://", f"https://x-access-token:{token}@", 1)
 
 def clone_repo(        
         repo_url: str,

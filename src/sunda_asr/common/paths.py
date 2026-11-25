@@ -18,8 +18,8 @@ def _resolve_processed_dir() -> Path:
                     return parent
 
     raise FileNotFoundError(
-        "Dataset processed (manifest.csv + splits.csv) di repository tidak ditemukan."
-        "Pastikan dataset sudah tersedia di repository!"
+        "Dataset processed (manifest.csv + splits.csv + audio) di repository tidak ditemukan."
+        "Pastikan dataset (manifest.csv + splits.csv + audio) sudah tersedia di repository atau pada kaggle/input!"
     )
 
 CONFIGS_DIR: Path = REPO_ROOT / "configs"
