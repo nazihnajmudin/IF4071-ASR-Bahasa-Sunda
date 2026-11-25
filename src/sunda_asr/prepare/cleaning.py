@@ -82,6 +82,7 @@ def run_cleaning(config_path: Path | None = None, force: bool = False) -> Path:
     if cfg_file.exists():
         yaml_data = read_yaml(cfg_file)
         cfg.update(yaml_data.get("cleaning", {}))
+    print(f"[cleaning] konfigurasi: {cfg}")
 
     df = read_csv(DATA_FORMATTED / "manifest.csv")
     stats: dict[str, int] = {"initial_rows": len(df)}

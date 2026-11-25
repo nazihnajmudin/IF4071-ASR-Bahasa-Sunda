@@ -77,6 +77,7 @@ def run_splitting(config_path: Path | None = None, force: bool = False) -> Path:
     if cfg_file.exists():
         yaml_data = read_yaml(cfg_file)
         cfg.update(yaml_data.get("splitting", {}))
+    print(f"[splitting] konfigurasi: {cfg}")
     assert sum(cfg["ratios"].values()) - 1.0 < 1e-6, "Hasil penjumlahan rasio tidak valid (jumlah harus 1.0)"
 
     manifest = read_csv( DATA_PROCESSED / "manifest.csv")
