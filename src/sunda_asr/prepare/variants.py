@@ -18,7 +18,7 @@ DEFAULT_VARIANT_CONFIG = {
     "target_dbfs": -20
 }
 
-print("[variant] Loading model VAD (Voice Activity Detection)")
+print("[variants] Loading model VAD (Voice Activity Detection)")
 MODEL = load_silero_vad(onnx=True)
 
 def vad(wav: np.ndarray, sr: int) -> np.ndarray:
