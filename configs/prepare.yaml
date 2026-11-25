@@ -1,8 +1,8 @@
 cleaning:
   allowed_qualities: ["good", "acceptable"]
   min_duration: 0.5
-  max_duration: 20.0
-  min_rms: 1.0e-4
+  max_duration: 30.0
+  min_rms: 3.0e-3
   lowercase: True
   normalize_e_curek: True
   normalize_num: True
@@ -17,4 +17,4 @@ splitting:
   min_speakers_per_split: 1
 
 variant:
-  selected_variants: ["base", "enhanced"]
+  target_dbfs : -20

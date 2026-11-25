@@ -5,10 +5,11 @@ from pathlib import Path
 import time
 
 from sunda_asr.common.io import remove_dir
-from sunda_asr.common.paths import DATA_RAW, DATA_FORMATTED, DATA_PROCESSED
+from sunda_asr.common.paths import DATA_RAW, DATA_FORMATTED, DATA_PROCESSED, OUTPUT_EDA
 from sunda_asr.prepare.cleaning import run_cleaning
 from sunda_asr.prepare.download import run_download
 from sunda_asr.prepare.formatting import run_formatting
+from sunda_asr.prepare.eda import run_eda
 from sunda_asr.prepare.splitting import run_splitting
 from sunda_asr.prepare.variants import run_variant_preprocessing
 
@@ -23,15 +24,18 @@ RESTART_STATES = {"raw": DATA_RAW,
                   }
 
 def _build_registry() -> dict[str, Callable[[Path | None, bool], Path]]:
+    """Mendaftarkan daftar fungsi yang dapat di panggil melalui parameter yang diteruskan ke lambda."""
     return {
         "download": lambda _, force: run_download(force=force),
         "formatting": lambda _, force: run_formatting(force=force),
+        "eda": lambda _, force: run_eda(force=force),
         "cleaning": lambda cfg, force: run_cleaning(config_path=cfg, force=force),
         "splitting": lambda cfg, force: run_splitting(config_path=cfg, force=force),
-        "variant": lambda _, force: run_variant_preprocessing(force=force)
+        "variant": lambda cfg, force: run_variant_preprocessing(config_path=cfg, force=force)
     }
 
 def _check_restart_point_validity(restart_point: str) -> int:
+    """Check validitas poin pengulangan dengan fallback ke paling awal (kloning repository)."""
     checkpoints = list(RESTART_STATES.keys())
     for checkpoint in reversed(checkpoints[: checkpoints.index(restart_point) + 1]):
         if checkpoint == "processed":
@@ -52,6 +56,7 @@ def run_prepare_pipeline(
         restart_and_clear: bool = False,
         config_path: Path | None = None,
 ) -> dict[str, Path]:
+    """Eksekusi pipeline pengulangan, jika restart_and_clear True maka seluruh direktori sebelum poin pengulangan akan dihapus dan dibangun kembali."""
     registry = _build_registry()
 
     if (restart is not None) and (restart not in RESTART_STATES):
@@ -63,7 +68,7 @@ def run_prepare_pipeline(
     stages = list(STAGE_ORDER)
     if restart_and_clear:
         for stage in stages[start_idx:]:
-            time.sleep(2)
+            time.sleep(5)
             if stage == "splitting":
                 (STAGE_ORDER["splitting"] / "splits.csv").unlink(missing_ok=True)
             else:
