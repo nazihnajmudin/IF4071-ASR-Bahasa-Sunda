@@ -37,7 +37,7 @@ def _build_notebook(run_conf: dict[str, Any], repo: str, branch: str) -> dict[st
             f"# Run `{run_id}` ({account})",
             "",
             f"- **Deskripsi:** {desc}",
-            f"- **Tipe:** `{run_conf['type']}` | **Model:** `{run_conf['model_name']}`",
+            f"- **Tipe:** `{run_conf['type']}` | **Model:** `{run_conf['model_id']}`",
             f"- **Varian data:** `{run_conf['data_variant']}` (`{run_conf['manifest_file']}`)",
             "",
             "**Checklist sebelum Save Version (GPU T4):**",

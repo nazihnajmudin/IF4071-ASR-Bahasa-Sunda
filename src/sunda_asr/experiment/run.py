@@ -1,6 +1,7 @@
 """Run: train -> best -> predict -> output/runs/<run_id>"""
 
 import argparse
+import gc
 import importlib.metadata
 import platform
 import shutil
@@ -68,7 +69,7 @@ def _collect_run_info(conf: dict[str, Any], started_at: str, duration_sec: float
             "datasets": _get_package_version("datasets"),
         },
     }
-    
+
 def _resume_from_kaggle_input(run_id: str, run_dir: Path) -> bool:
     """Mencari output versi sebelumnya dari run_id di /kaggle/input/ dan menyalinkan ke run_dir dengan tidak mengoverride"""
     if not IS_KAGGLE:
@@ -101,28 +102,40 @@ def _resume_from_kaggle_input(run_id: str, run_dir: Path) -> bool:
     print(f"[run] Resume dari {src_dir}: menyalin {copied} file ke {run_dir}")
     return copied > 0
 
-def _load_split_df(conf: dict[str, Any], split: str) -> pd.DataFrame:
-    """Memuat manifest + split.csv dan memfilter sesuai split."""
-    manifest_path = DATA_PROCESSED / conf["manifest_file"]
-    splits_path = DATA_PROCESSED / "splits.csv"
+def _find_latest_checkpoint(run_dir: Path) -> str | None:
+    """Mencari subfolder checkpoints/checkpoint-<step> terbaru untuk training"""
+    checkpoint_root = run_dir / "checkpoints"
+    if not checkpoint_root.exists():
+        return None
+    checkpoints = [p for p in checkpoint_root.iterdir() if p.is_dir() and p.name.startswith("checkpoint-")]
+    if not checkpoints:
+        return None
+
+    def _step_num(p: Path) -> int:
+        try:
+            return int(p.name.split("-")[-1])
+        except ValueError:
+            return -1
     
-    manifest_df = read_csv(manifest_path)
-    splits_df = read_csv(splits_path)
-    
-    merged = manifest_df.merge(splits_df, on="utt_id", how="inner")
-    split_df = merged[merged["split"] == split].reset_index(drop=True)
-    
-    if split_df.empty:
-        raise ValueError(
-            f"Split '{split}' kosong saat digabung dari {manifest_path} dan {splits_path}"
-        )
-    return split_df
+    latest = max(checkpoints, key=_step_num)
+    return str(latest)
 
 def _prediction_filename(split: str, decoding_conf: dict[str, Any], total_decodings: int) -> str:
     """Menentukan nama file CSV di folder predictions"""
     if total_decodings == 1:
         return f"{split}.csv"
     return f"{split}_{decoding_conf['name']}.csv"
+
+def _clear_cuda() -> None:
+    """Membersihkan cuda pada environment Kaggle"""
+    gc.collect()
+    try:
+        import torch
+        
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except ImportError:
+        pass
 
 def _run_training(conf:dict[str, Any], run_dir: Path, dry_run: bool) -> Path:
     """Menjalankan tahap fine tuning dan mengembalikan pada folder bast/."""
@@ -143,49 +156,139 @@ def _run_training(conf:dict[str, Any], run_dir: Path, dry_run: bool) -> Path:
         write_csv(dummy_history, history_path)
         return best_dir
 
-    try:
-        from sunda_asr.modeling.trainer import train_model
-    except ImportError as exc:
-        raise NotImplementedError(
-            "Fungsi `train_model(conf, run_dir)` belum tersedia di `sunda_asr.modeling.trainer`. "
-            "Jalankan dengan `--dry-run` untuk mengetes pipeline"
-        ) from exc
-        
-    train_model(conf=conf, run_dir=run_dir)
-    return best_dir
-
-def _run_prediction(conf: dict[str, Any],split: str, decoding_conf: dict[str, Any], adapter_dir: Path | None, out_csv: Path, dry_run: bool) -> Path:
-    """Menjalankan inferensi satu split + satu konfigurasi decoding -> CSV (utt_id, ref, hyp)"""
-    if dry_run:
-        split_df = _load_split_df(conf, split)
-        pred_df = pd.DataFrame({
-            "utt_id": split_df["utt_id"],
-            "ref": split_df["text"],
-            "hyp": split_df["text"],
-        })
-        print(
-            f"[run][dry-run] Simulasi prediksi split='{split}' "
-            f"decoding='{decoding_conf['name']}' ({len(pred_df)} baris) -> {out_csv.name}"
-        )
-        return write_csv(pred_df, out_csv)
-
-    try:
-        from sunda_asr.modeling.inference import predict_split
-    except ImportError as exc:
-        raise NotImplementedError(
-            "Fungsi `predict_split(cfg, split, decoding_cfg, adapter_dir, out_csv)` belum tersedia "
-            "di `sunda_asr.modeling.inference`. Jalankan dengan `--dry-run` untuk mengetes pipeline."
-    ) from exc
+    from sunda_asr.modeling.collator import Qwen2AudioTrainingCollator
+    from sunda_asr.modeling.dataset import SundaASRDataset
+    from sunda_asr.modeling.loader import attach_lora, load_base_model
+    from sunda_asr.modeling.prompt import TRANSCRIPTION_INSTRUCTION
+    from sunda_asr.modeling.trainer import train_lora
     
-    predict_split(
-        conf=conf,
-        split=split,
-        decoding_conf=decoding_conf,
-        adapter_dir=adapter_dir,
-        out_csv=out_csv
-    ) 
-    return out_csv
+    instruction = conf.get("instruction") or TRANSCRIPTION_INSTRUCTION
+    max_dur = conf.get("max_duration_seconds", 30.0)
+    
+    train_ds = SundaASRDataset.from_processed(
+        split="train", variant=conf["data_variant"],
+        manifest_name=conf["manifest_file"], max_duration_seconds=max_dur
+    )
+    val_ds = SundaASRDataset.from_processed(
+        split="val", variant=conf["data_variant"],
+        manifest_name=conf["manifest_file"], max_duration_seconds=max_dur
+    )
+    
+    bundle = load_base_model(conf, for_training=True)
+    bundle = attach_lora(bundle, conf.get("lora", {}))
+    collator = Qwen2AudioTrainingCollator(bundle.processor, instruction=instruction)
+    
+    train_conf = dict(conf.get("training"), {})
+    train_conf["output_dir"] = str(run_dir)
+    train_conf["seed"] = conf["seed"]
+    train_conf["instruction"] = instruction
+    
+    resume_checkpoint = _find_latest_checkpoint(run_dir)
+    if resume_checkpoint:
+        print(f"[run] melanjutkan dari checkpoint: {resume_checkpoint}")
+    
+    result = train_lora(
+        bundle=bundle, train_dataset=train_ds, val_dataset=val_ds,
+        collator=collator, config=train_conf, resume_from_checkpoint=resume_checkpoint,
+    )
+    
+    del bundle, collator, train_ds, val_ds
+    _clear_cuda
+    return result.adapter_dir
 
+def _run_prediction(conf: dict[str, Any], run_dir: Path, adapter_dir: Path | None, dry_run: bool) -> None:
+    """Menjalankan inferensi satu split + satu konfigurasi decoding -> CSV (utt_id, ref, hyp)"""
+    
+    pred_dir = ensure_dir(run_dir/ "predictions")
+    decodings: list[dict[str, Any]] = conf["decoding"]
+    splits: list[str] = conf["splits_to_predict"]
+        
+    if dry_run:
+        manifest_df = read_csv(DATA_PROCESSED / conf["manifest_file"])
+        splits_df = read_csv(DATA_PROCESSED / "splits.csv")
+        merged = manifest_df.merge(splits_df, on="utt_id", how="inner")
+        
+        for split in splits:
+            split_df = merged[merged["split"] == split].reset_index(drop=True)
+            for dec_conf in decodings:
+                fname = _prediction_filename(split, dec_conf, len(decodings))
+                out_csv = pred_dir / fname
+                if out_csv.exists() and len(read_csv(out_csv)) >= len(split_df):
+                    print(f"[run][dry-run] Prediksi: '{fname}' lengkap. Lewati ke step berikutnya.")
+                    continue
+                
+                pred_df = pd.DataFrame({
+                    "utt_id": split_df["utt_id"],
+                    "ref": split_df["text"],
+                    "hyp": split_df["text"],
+                })
+                print(
+                    f"[run][dry-run] Simulasi prediksi split='{split}"
+                    f"decoding='{dec_conf['name']}' ({len(pred_df)} baris) -> {fname}"
+                )
+                write_csv(pred_df, out_csv)
+            return 
+        
+    from sunda_asr.modeling.dataset import SundaASRDataset
+    from sunda_asr.modeling.inference import estimate_max_new_tokens, predict_split
+    from sunda_asr.modeling.loader import load_adapter, load_base_model
+    from sunda_asr.modeling.prompt import TRANSCRIPTION_INSTRUCTION    
+
+    instruction = conf.get("instruction") or TRANSCRIPTION_INSTRUCTION
+    eval_batch_size = int(conf.get("eval_batch_size", 4))
+    max_duration = conf.get("max_duration_seconds", 30.0)
+    
+    datasets = {
+        split: SundaASRDataset.from_processed(
+            split=split,
+            variant=conf["data_variant"],
+            manifest_name= conf["manifest_file"],
+            max_duration_seconds=max_duration
+        )
+        for split in splits
+    }
+    
+    pending: list[tuple[str, dict[str, Any], Path]] = []
+    for split in splits:
+        for dec_conf in decodings:
+            fname = _prediction_filename(split, dec_conf, len(decodings))
+            out_csv = pred_dir / fname
+            if out_csv.exists() and len(read_csv(out_csv)) >= len(datasets[split]):
+                print(f"[run] Prediksi '{fname}' melewati ({len(datasets[split])}) baris.")
+            else:
+                pending.append((split, dec_conf, out_csv))
+    
+    if not pending:
+        return 
+    
+    bundle = load_base_model(conf, for_training=False)
+    if adapter_dir is not None:
+        bundle = load_adapter(bundle, adapter_dir, adapter_name="best")
+        
+    auto_max_tokens: int | None = None
+    if any(d.get("max_new_tokens") in (None, "auto") for _, d, _ in pending):
+        ref_ds = datasets.get("val") or next(iter(datasets.value()))
+        auto_max_tokens = estimate_max_new_tokens(ref_ds, bundle.processor.tokenizer)
+        print(f"[run] Estimasi max_new_tokens otomatis: {auto_max_tokens}")
+        
+    for split, dec_conf, out_csv in pending:
+        gen_conf = dict(dec_conf)
+        if gen_conf.get("max_new_tokens") in (None, "auto"):
+            gen_conf["max_new_tokens"] = auto_max_tokens
+        print(f"[run] Prediksi spliy='{split}' decoding='{dec_conf['name']} -> {out_csv.name}")
+        
+        predict_split(
+            bundle=bundle,
+            dataset=datasets[split],
+            output_path=out_csv,
+            generation_config=gen_conf,
+            batch_size=eval_batch_size,
+            instruction=instruction
+        )
+    
+    del bundle
+    _clear_cuda()
+    
 def run_experiment(run_id: str, dry_run: bool=False, make_zip: bool=False) -> Path:
     """Menjalankan satu eksperimen end-to-end dengan luaran output/runs/<run_id>/."""
     t0 = time.perf_counter()
@@ -214,38 +317,22 @@ def run_experiment(run_id: str, dry_run: bool=False, make_zip: bool=False) -> Pa
     else:
         print(f"[run] Memulai Training '{run_id}':")
         adapter_dir = _run_training(conf, run_dir, dry_run=dry_run)
-        
-    pred_dir = ensure_dir(run_dir / "predictions")
-    decodings: list[dict[str, Any]] = conf["decoding"]
     
-    for split in conf["splits_to_predict"]:
-        for dec_conf in decodings:
-            fname = _prediction_filename(split, dec_conf, len(decodings))
-            out_csv = pred_dir / fname
-            if out_csv.exists():
-                print(f"[run] Prediksi '{fname} ada. Dilewati")
-                continue
-            _run_prediction(
-                conf=conf,
-                split=split,
-                decoding_conf=dec_conf,
-                adapter_dir=adapter_dir,
-                out_csv=out_csv,
-                dry_run=dry_run,
-            )
+    _run_prediction(conf, run_dir, adapter_dir=adapter_dir, dry_run=dry_run)
     
     duration = time.perf_counter() - t0
     run_info = _collect_run_info(conf, start_time, duration, dry_run=dry_run)
-    write_json(run_info, run_dir/ "run_info.json")
+    write_json(run_info, run_dir / "run_info.json")
     touch_file(done_marker)
-    print(f"[run] selesai '{run_id} dalam {duration:.2f}s -> {run_dir}")
+    print(f"[run] '{run_id}' selesai dalam {duration:.2f}s _> {run_dir}")
     
     if make_zip:
         zip_path = OUTPUT_RUNS / f"{run_id}.zip"
         save_zip(run_dir, zip_path)
-        print(f"[run] Arsip zip tersimpan di: {zip_path}")
+        print(f"[run] disimpan di :{zip_path}")
+    
     return run_dir
-
+    
 def main() -> None:
     parser = argparse.ArgumentParser(description="Jalankan satu eksperimen")
     parser.add_argument("--run_id", required=True, help="run_id dari configs/runs.yaml")

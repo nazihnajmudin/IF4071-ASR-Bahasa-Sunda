@@ -10,16 +10,20 @@ from sunda_asr.common.paths import CONFIGS_DIR
 RUNS_CONFIG_PATH: Path = CONFIGS_DIR / "runs.yaml"
 
 REQUIRED_FIELDS: tuple[str, ...] = (
-    "run_id", "account", "model_name", "type", "data_variant",
+    "run_id", "account", "model_id", "type", "data_variant",
     "manifest_file", "prompt_id", "seed", "splits_to_predict", "decoding",
 )
 
 VALID_RUN_TYPES: set[str] = {"zero-shot", "qlora"}
 
-def _merge_config(defaults: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+def _merge_config(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     """Menggabungkan konfigurasi default dengan override dalam satu run."""
-    merged = deepcopy(defaults)
-    merged.update(deepcopy(override))
+    merged = deepcopy(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = _merge_config(merged[key], value)
+        else:
+            merged[key] = deepcopy(value)
     return merged
 
 def _validate_run(conf: dict[str, Any]) -> None:
@@ -41,6 +45,12 @@ def _validate_run(conf: dict[str, Any]) -> None:
         raise ValueError(
             f"Run '{conf['run_id']}' : field 'decoding' harus list tidak kosong"
         )
+    
+    for dec in conf["decoding"]:
+        if not isinstance(dec, dict) or "name" not in dec:
+            raise ValueError(
+                f"Run '{conf['run_id']}': setiap item di 'decoding' harus dict dengan key 'name'."
+            )
     
 def load_runs(config_path: Path | str = RUNS_CONFIG_PATH) -> list[dict[str, Any]]:
     """Membaca seluruh daftar run yang digabung dan divalidasi"""
