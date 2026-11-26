@@ -23,13 +23,14 @@ defaults:
 
   # Konfigurasi Training Arguments
   training:
-    learning_rate: 2.0e-4
+    learning_rate: 4.0e-5
     num_train_epochs: 3
     per_device_train_batch_size: 1
     per_device_eval_batch_size: 1
     gradient_accumulation_steps: 16
-    warmup_steps: 20
+    warmup_steps: 30
     logging_steps: 10
+    max_grad_norm: 0.3
     eval_steps: 150
     save_steps: 150
     save_total_limit: 2
@@ -90,7 +91,7 @@ runs:
     account: "a04"
     description: "QLoRA dengan variasi learning rate 1e-4"
     training:
-      learning_rate: 1.0e-4
+      learning_rate: 2.0e-5
 
   # Variasi Kapasitas LoRA (rank)
   - run_id: "r05_qlora_rank_var"

@@ -235,6 +235,7 @@ data/processed/*
 # Run Artifacts
 output/inbox/*
 !output/inbox/.gitkeep
+!output/inbox/r01_zeroshot.zip
 output/runs/*/best/
 
 # LaTeX Build
