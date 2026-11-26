@@ -30,11 +30,11 @@ defaults:
     gradient_accumulation_steps: 16
     warmup_steps: 20
     logging_steps: 10
-    eval_steps: 50
-    save_steps: 50
+    eval_steps: 150
+    save_steps: 150
     save_total_limit: 2
     dataloader_num_workers: 2
-    eval_max_samples: 200
+    eval_max_samples: 100
 
   # Penentuan Decoding (Inferensi)
   eval_batch_size: 4
@@ -88,14 +88,14 @@ runs:
   # Variasi Learning Rate
   - run_id: "r04_qlora_lr_var"
     account: "a04"
-    description: "<Deskripsi M04>"
+    description: "QLoRA dengan variasi learning rate 1e-4"
     training:
       learning_rate: 1.0e-4
 
   # Variasi Kapasitas LoRA (rank)
   - run_id: "r05_qlora_rank_var"
     account: "a04"
-    description: "<Deskripsi M05>"
+    description: "Fine-Tuning Kapasitas LoRA (r=8, alpha=16)"
     lora:
       r: 8
       lora_alpha: 16
@@ -105,7 +105,7 @@ runs:
     account: "a05"
     description: "Fine-tuning QLoRA selama 4 epoch"
     training:
-      epochs: 4
+      num_train_epochs: 4
 
   # Variasi Scope LoRA
   - run_id: "r07_qlora_llm_audio"
