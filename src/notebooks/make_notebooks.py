@@ -16,7 +16,7 @@ from sunda_asr.experiment.runs import load_runs
 RUN_NOTEBOOKS_DIR: Path = Path(__file__).resolve().parent / "run"
 
 GITHUB_REPO: str = "nazihnajmudin/IF4071-ASR-Bahasa-Sunda"
-GITHUB_BRANCH: str = "main"
+GITHUB_BRANCH: str = "feat/experiments"
 
 def _md_cell(lines: list[str]) -> dict[str, Any]:
     """Memanggil setiap sel markdown"""

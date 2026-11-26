@@ -37,7 +37,7 @@ def train_lora(bundle: Any, train_dataset: Any, val_dataset: Any, collator: Any,
                   save_steps=int(config.get("save_steps", 50)), eval_steps=int(config.get("eval_steps", 50)),
                   save_total_limit=int(config.get("save_total_limit", 2)), load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False,
                   dataloader_num_workers=int(config.get("dataloader_num_workers", 2)), report_to="none",
-                  seed=int(config.get("seed", 42)), warmup_ratio=float(config.get("warmup_ratio", 0.0)))
+                  seed=int(config.get("seed", 42)), warmup_steps=float(config.get("warmup_steps", 0.0)))
     supported = inspect.signature(TrainingArguments).parameters
     kwargs["eval_strategy" if "eval_strategy" in supported else "evaluation_strategy"] = "steps"
     args = TrainingArguments(**kwargs)
