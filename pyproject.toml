@@ -5,7 +5,7 @@ description = "ASR Bahasa Sunda dengan Audio-Language Model, Tugas Besar IF4071"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "accelerate",
-    "bitsandbytes",
+    "bitsandbytes>=0.46.1",
     "datasets",
     "jiwer",
     "librosa",
