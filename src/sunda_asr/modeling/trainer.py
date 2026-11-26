@@ -33,11 +33,11 @@ def train_lora(bundle: Any, train_dataset: Any, val_dataset: Any, collator: Any,
     kwargs = dict(output_dir=str(output_dir / "checkpoints"), learning_rate=float(config.get("learning_rate", 2e-4)),
                   num_train_epochs=float(config.get("num_train_epochs", 3)), per_device_train_batch_size=int(config.get("per_device_train_batch_size", 1)),
                   per_device_eval_batch_size=int(config.get("per_device_eval_batch_size", 1)), gradient_accumulation_steps=int(config.get("gradient_accumulation_steps", 16)),
-                  fp16=True, gradient_checkpointing=True, remove_unused_columns=False, logging_steps=int(config.get("logging_steps", 10)),
+                  fp16=True, gradient_checkpointing=True, remove_unused_columns=False, logging_steps=int(config.get("logging_steps", 10)), max_grad_norm=float(config.get("max_grad_norm", 0.3)),
                   save_steps=int(config.get("save_steps", 50)), eval_steps=int(config.get("eval_steps", 50)),
                   save_total_limit=int(config.get("save_total_limit", 2)), load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False,
                   dataloader_num_workers=int(config.get("dataloader_num_workers", 2)), report_to="none",
-                  seed=int(config.get("seed", 42)), warmup_steps=float(config.get("warmup_steps", 0.0)))
+                  seed=int(config.get("seed", 42)), warmup_steps=float(config.get("warmup_steps", 30)))
     supported = inspect.signature(TrainingArguments).parameters
     kwargs["eval_strategy" if "eval_strategy" in supported else "evaluation_strategy"] = "steps"
     args = TrainingArguments(**kwargs)
