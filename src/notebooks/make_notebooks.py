@@ -16,7 +16,7 @@ from sunda_asr.experiment.runs import load_runs
 RUN_NOTEBOOKS_DIR: Path = Path(__file__).resolve().parent / "run"
 
 GITHUB_REPO: str = "nazihnajmudin/IF4071-ASR-Bahasa-Sunda"
-GITHUB_BRANCH: str = "feat/experiments"
+GITHUB_BRANCH: str = "main"
 
 def _md_cell(lines: list[str]) -> dict[str, Any]:
     """Memanggil setiap sel markdown"""
@@ -76,10 +76,8 @@ def _build_notebook(run_conf: dict[str, Any], repo: str, branch: str) -> dict[st
             "else:",
             '    subprocess.run(["git", "-C", str(repo_dir), "pull", "origin", GITHUB_BRANCH], check=True)',
             "",
-            'req_file = repo_dir / "requirements.txt"',
-            "if req_file.exists():",
-            '    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "uv"], check=True)',
-            '    subprocess.run(["uv", "pip", "install", "--system", "-q", "-e", str(repo_dir)], check=True)',
+            'subprocess.run([sys.executable, "-m", "pip", "install", "-q", "uv"], check=True)',
+            'subprocess.run(["uv", "pip", "install", "--python", sys.executable, "-q", "--no-deps", "-U", "bitsandbytes>=0.46.1"], check=True)',
             "",
             'src_path = str(repo_dir / "src")',
             "if src_path not in sys.path:",
@@ -127,6 +125,12 @@ def _build_notebook(run_conf: dict[str, Any], repo: str, branch: str) -> dict[st
             "for p in sorted(run_dir.rglob('*')):",
             "    if p.is_file():",
             '        print(" -", p.relative_to(run_dir))',
+        ]),
+        _code_cell([
+            "%cd /kaggle/working",
+            "from IPython.display import FileLink, display",
+            "",
+            'display(FileLink(f"output/runs/{RUN_ID}.zip"))',
         ]),
     ]
     
