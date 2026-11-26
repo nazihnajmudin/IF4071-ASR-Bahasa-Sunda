@@ -1,1 +1,91 @@
 # Run Registry
+
+# Koefisien dasar
+defaults:
+    model_name: "Qwen/Qwen2-Audio-7B-Instruct"
+    type: "qlora"
+    data_variant: "base" 
+    manifest_file: "manifest.csv"
+    prompt_id: "sunda_default"
+    seed: 42
+
+    # Konfigurasi QLoRA
+    quantization: "4bit"
+    compute_dtype: "fp16"
+    lora_r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+
+    # Konfigurasi Training Arguments
+    learning_rate: 1.0e-4
+    epochs: 3
+    batch_size: 2
+    grad_accum: 8
+    warmup_steps: 50
+    eval_steps: 100
+    save_steps: 100
+
+    # Penentuan Decoding
+    splits_to_predict: ["val", "test"]
+    decoding:
+    - name: "greedy"
+      num_beams: 1
+      do_sample: false
+      max_new_tokens: 128
+
+# Penajalanan Modelnya
+runs:
+# Pretrained / Zero-Shot
+  - run_id: "r01"
+    account: "a01"
+    description: "<Deskripsi M01>"
+    type: "<Jenis M01>"
+    decoding:
+      - name: "greedy"
+        num_beams: 1
+        do_sample: false
+        max_new_tokens: 128
+      - name: "beam3"
+        num_beams: 3
+        do_sample: false
+        max_new_tokens: 128
+
+  # Fine-Tuning QLoRA
+  - run_id: "r02"
+    account: "a02"
+    description: "<Deskripsi M02>"
+    type: "<Jenis M02>"
+    decoding:
+      - name: "greedy"
+        num_beams: 1
+        do_sample: false
+        max_new_tokens: 128
+      - name: "beam3"
+        num_beams: 3
+        do_sample: false
+        
+  # Preprocessing
+  - run_id: "r03"
+    account: "a03"
+    description: "<Deskripsi M03>"
+    data_variant: "rms_vad"
+    manifest_file: "rms_vad_manifest.csv"
+
+  # Variasi Learning Rate
+  - run_id: "r04"
+    account: "a04"
+    description: "<Deskripsi M04>"
+    learning_rate: 5.0e-5
+  
+  # Variasi Kapasitas LoRA (rank)
+  - run_id: "r05"
+    account: "a04"
+    description: "<Deskripsi M05>"
+    lora_r: 8
+    lora_r: 16
+  
+  # Variasi Epochs:
+  - run_id: "r06"
+    account: "a05"
+    description: "<Deskripsi M06>"
+    epochs: 4
