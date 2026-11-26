@@ -35,7 +35,7 @@ def write_json(data: dict[str, Any], path: Path | str, indent: int = 2) -> Path:
         json.dump(data, f, indent=indent, ensure_ascii=False)
     return out_path
 
-def read_json(path: Path | str) -> dict[str: Any]:
+def read_json(path: Path | str) -> dict[str, Any]:
     """Membaca file dengan ekstensi .json."""
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
