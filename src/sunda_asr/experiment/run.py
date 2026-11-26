@@ -178,7 +178,7 @@ def _run_training(conf:dict[str, Any], run_dir: Path, dry_run: bool) -> Path:
     bundle = attach_lora(bundle, conf.get("lora", {}))
     collator = Qwen2AudioTrainingCollator(bundle.processor, instruction=instruction)
     
-    train_conf = dict(conf.get("training"), {})
+    train_conf = dict(conf.get("training", {}))
     train_conf["output_dir"] = str(run_dir)
     train_conf["seed"] = conf["seed"]
     train_conf["instruction"] = instruction
@@ -193,7 +193,7 @@ def _run_training(conf:dict[str, Any], run_dir: Path, dry_run: bool) -> Path:
     )
     
     del bundle, collator, train_ds, val_ds
-    _clear_cuda
+    _clear_cuda()
     return result.adapter_dir
 
 def _run_prediction(conf: dict[str, Any], run_dir: Path, adapter_dir: Path | None, dry_run: bool) -> None:
@@ -227,7 +227,7 @@ def _run_prediction(conf: dict[str, Any], run_dir: Path, adapter_dir: Path | Non
                     f"decoding='{dec_conf['name']}' ({len(pred_df)} baris) -> {fname}"
                 )
                 write_csv(pred_df, out_csv)
-            return 
+        return 
         
     from sunda_asr.modeling.dataset import SundaASRDataset
     from sunda_asr.modeling.inference import estimate_max_new_tokens, predict_split
