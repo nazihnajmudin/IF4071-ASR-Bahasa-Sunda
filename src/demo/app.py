@@ -75,7 +75,8 @@ def build_app(engine: DemoEngine) -> gr.Blocks:
             wer, cer = _scores(ref, result["text"])
             rows.append({"run": run_id, "hasil": result["text"], "WER (%)": wer, "CER (%)": cer,
                          "waktu (s)": round(result["seconds"], 2)})
-        return pd.DataFrame(rows, columns=["run", "hasil", "WER (%)", "CER (%)", "waktu (s)"])
+        note = "" if normalize_hypothesis(ref or "") else "WER/CER tidak dihitung karena Referensi kosong (opsional)."
+        return pd.DataFrame(rows, columns=["run", "hasil", "WER (%)", "CER (%)", "waktu (s)"]), note
 
     def on_saved(utt_id):
         if not utt_id:
@@ -123,8 +124,9 @@ def build_app(engine: DemoEngine) -> gr.Blocks:
                     button_cmp = gr.Button("Bandingkan", variant="primary")
                 with gr.Column():
                     table_cmp = gr.Dataframe(label="Hasil per run", wrap=True)
+                    note_cmp = gr.Markdown()
             example_cmp.change(load_example, example_cmp, [audio_cmp, ref_cmp])
-            button_cmp.click(on_compare, [audio_cmp, runs_cmp, decoding_cmp, ref_cmp], table_cmp)
+            button_cmp.click(on_compare, [audio_cmp, runs_cmp, decoding_cmp, ref_cmp], [table_cmp, note_cmp])
 
         # Saved Predictions Tab
         with gr.Tab("Hasil tersimpan"):
