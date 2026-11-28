@@ -1,0 +1,50 @@
+{
+  "model_id": "Qwen/Qwen2-Audio-7B-Instruct",
+  "revision": "main",
+  "load_in_4bit": true,
+  "type": "qlora",
+  "data_variant": "base",
+  "manifest_file": "manifest.csv",
+  "prompt_id": "sunda_default",
+  "instruction": null,
+  "seed": 42,
+  "lora": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "scope": "llm"
+  },
+  "training": {
+    "learning_rate": 2e-05,
+    "num_train_epochs": 3,
+    "per_device_train_batch_size": 1,
+    "per_device_eval_batch_size": 1,
+    "gradient_accumulation_steps": 16,
+    "warmup_steps": 30,
+    "logging_steps": 10,
+    "max_grad_norm": 0.3,
+    "eval_steps": 150,
+    "save_steps": 150,
+    "save_total_limit": 2,
+    "dataloader_num_workers": 2,
+    "eval_max_samples": 100
+  },
+  "eval_batch_size": 4,
+  "splits_to_predict": [
+    "val",
+    "test"
+  ],
+  "decoding": [
+    {
+      "name": "greedy",
+      "num_beams": 1,
+      "do_sample": false,
+      "max_new_tokens": "auto",
+      "repetition_penalty": 1.0,
+      "no_repeat_ngram_size": 0
+    }
+  ],
+  "run_id": "r04_qlora_lr_var",
+  "account": "a04",
+  "description": "QLoRA dengan variasi learning rate 1e-4"
+}

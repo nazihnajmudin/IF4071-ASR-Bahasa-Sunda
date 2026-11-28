@@ -1,0 +1,40 @@
+{
+  "diagnostics": {
+    "trainable_parameters": 39976960,
+    "adapter_tensors": 448
+  },
+  "best_checkpoint": "/kaggle/working/output/runs/r03_qlora_rms_vad/checkpoints/checkpoint-300",
+  "model_id": "Qwen/Qwen2-Audio-7B-Instruct",
+  "revision": "main",
+  "instruction": "Transcribe this audio in Sundanese. Return only the lowercase transcription without punctuation.",
+  "training_config": {
+    "learning_rate": 4e-05,
+    "num_train_epochs": 3,
+    "per_device_train_batch_size": 1,
+    "per_device_eval_batch_size": 1,
+    "gradient_accumulation_steps": 16,
+    "warmup_steps": 30,
+    "logging_steps": 10,
+    "max_grad_norm": 0.3,
+    "eval_steps": 150,
+    "save_steps": 150,
+    "save_total_limit": 2,
+    "dataloader_num_workers": 2,
+    "eval_max_samples": 100,
+    "output_dir": "/kaggle/working/output/runs/r03_qlora_rms_vad",
+    "seed": 42,
+    "instruction": "Transcribe this audio in Sundanese. Return only the lowercase transcription without punctuation."
+  },
+  "lora_config": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "scope": "llm"
+  },
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "peft": "0.21.2",
+    "bitsandbytes": "0.50.2"
+  }
+}

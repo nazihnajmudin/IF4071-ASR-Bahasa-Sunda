@@ -1,0 +1,24 @@
+{
+  "run_id": "r02_qlora_base",
+  "account": "a02",
+  "is_kaggle": true,
+  "dry_run": false,
+  "started_at_utc": "2026-11-27T15:11:43.191387+00:00",
+  "finished_at_utc": "2026-11-27T19:27:21.178801+00:00",
+  "duration_sec": 15337.99,
+  "python": "3.13.16",
+  "gpu": {
+    "available": true,
+    "name": "Tesla T4",
+    "count": 2,
+    "vram_gb": 14.56
+  },
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0",
+    "bitsandbytes": "0.50.2",
+    "datasets": "4.8.5"
+  }
+}
