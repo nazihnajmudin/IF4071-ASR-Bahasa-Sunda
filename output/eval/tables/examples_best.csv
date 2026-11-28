@@ -1,0 +1,10 @@
+kategori,Ujaran,Transkripsi Referensi,Prediksi Model,WER,CER
+benar,pair_S03_0114,jadi ya mun dipikir pikir deui,jadi ya mun dipikir pikir deui,0.0,0.0
+benar,kel_S02_0118,abdi lahirna di jakarta,abdi lahirna di jakarta,0.0,0.0
+benar,kel_S09_0042,tapi raosna bagja pisan,tapi raosna bagja pisan,0.0,0.0
+sebagian salah,kel_S09_0007,tapi ari geus kadenge sora adzan ti masjid caket bumi abdi teu tiasa sare deui,tapi ari geus kadenge soraya azan ti masjid caket bumi abdi teh ti asah sare deui,33.3,7.7
+sebagian salah,kel_S02_0064,sareng sharing pangalaman,sareng sareng pangalaman,33.3,8.0
+sebagian salah,pair_S03_0072,bener bener luar biasa endah,bene bene luar biasa endah,40.0,7.1
+paling salah,pair_S03_0033,panasaran we ningalina,pansaan mah beuh ningali mah,166.7,54.5
+paling salah,kel_S02_0001,assalamualaikum warrahmatullahi wabarakatuh,salamu alaikum warohmatullah wa barokatuh,166.7,18.6
+paling salah,pair_S08_0071,kadaharan hasunda anupang dipikara sekuranteh,adaharan haseude anu pang dipikarese ku rame teh,160.0,26.7

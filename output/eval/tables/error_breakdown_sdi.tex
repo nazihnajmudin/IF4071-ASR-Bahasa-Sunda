@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\caption{Rincian substitusi, delesi, insersi kata (\%)}
+\label{tab:error_breakdown_sdi}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllllllllll}
+\toprule
+run\_id & decoding & split & n\_utt & n\_words & WER & sub\% & del\% & ins\% & CER & SER \\
+\midrule
+r01\_zeroshot & beam3 & test & 659 & 5541 & 88.20 & 61.36 & 15.92 & 10.92 & 47.10 & 99.70 \\
+r01\_zeroshot & greedy & test & 659 & 5541 & 84.55 & 60.69 & 18.93 & 4.93 & 43.06 & 99.85 \\
+r02\_qlora\_base & beam3 & test & 659 & 5541 & 56.11 & 44.79 & 5.79 & 5.52 & 20.15 & 96.21 \\
+r02\_qlora\_base & greedy & test & 659 & 5541 & 60.84 & 48.40 & 6.12 & 6.32 & 22.84 & 96.81 \\
+r03\_qlora\_rms\_vad & greedy & test & 659 & 5541 & 60.01 & 47.28 & 6.55 & 6.17 & 21.99 & 97.12 \\
+r04\_qlora\_lr\_var & greedy & test & 659 & 5541 & 64.14 & 50.66 & 7.27 & 6.21 & 22.84 & 97.42 \\
+r05\_qlora\_rank\_var & greedy & test & 659 & 5541 & 61.45 & 48.57 & 7.18 & 5.70 & 22.31 & 96.97 \\
+r06\_qlora\_epochs\_var & greedy & test & 659 & 5541 & 60.86 & 47.97 & 6.46 & 6.42 & 22.36 & 96.97 \\
+r07\_qlora\_llm\_audio & greedy & test & 659 & 5541 & 54.47 & 43.04 & 6.21 & 5.22 & 18.85 & 94.84 \\
+r01\_zeroshot & beam3 & val & 635 & 5738 & 78.90 & 58.21 & 12.44 & 8.24 & 36.35 & 99.84 \\
+r01\_zeroshot & greedy & val & 635 & 5738 & 78.49 & 59.04 & 14.43 & 5.02 & 35.15 & 99.53 \\
+r02\_qlora\_base & beam3 & val & 635 & 5738 & 39.93 & 31.00 & 4.69 & 4.23 & 14.46 & 90.71 \\
+r02\_qlora\_base & greedy & val & 635 & 5738 & 44.89 & 34.77 & 4.91 & 5.21 & 16.84 & 93.86 \\
+r03\_qlora\_rms\_vad & greedy & val & 635 & 5738 & 43.97 & 34.37 & 4.48 & 5.12 & 16.34 & 92.76 \\
+r04\_qlora\_lr\_var & greedy & val & 635 & 5738 & 48.20 & 37.77 & 5.52 & 4.91 & 16.99 & 97.01 \\
+r05\_qlora\_rank\_var & greedy & val & 635 & 5738 & 46.04 & 35.52 & 5.35 & 5.18 & 16.99 & 94.96 \\
+r06\_qlora\_epochs\_var & greedy & val & 635 & 5738 & 43.24 & 33.53 & 5.02 & 4.69 & 16.23 & 93.54 \\
+r07\_qlora\_llm\_audio & greedy & val & 635 & 5738 & 38.11 & 29.44 & 4.65 & 4.03 & 13.26 & 88.66 \\
+\bottomrule
+\end{tabular}}
+\end{table}

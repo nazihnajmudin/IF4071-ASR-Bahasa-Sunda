@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Contoh hasil pengenalan (r07\_qlora\_llm\_audio/greedy, test)}
+\label{tab:examples_best}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llllll}
+\toprule
+kategori & Ujaran & Transkripsi Referensi & Prediksi Model & WER & CER \\
+\midrule
+benar & pair\_S03\_0114 & jadi ya mun dipikir pikir deui & jadi ya mun dipikir pikir deui & 0.00 & 0.00 \\
+benar & kel\_S02\_0118 & abdi lahirna di jakarta & abdi lahirna di jakarta & 0.00 & 0.00 \\
+benar & kel\_S09\_0042 & tapi raosna bagja pisan & tapi raosna bagja pisan & 0.00 & 0.00 \\
+sebagian salah & kel\_S09\_0007 & tapi ari geus kadenge sora adzan ti masjid caket bumi abdi teu tiasa sare deui & tapi ari geus kadenge soraya azan ti masjid caket bumi abdi teh ti asah sare deui & 33.30 & 7.70 \\
+sebagian salah & kel\_S02\_0064 & sareng sharing pangalaman & sareng sareng pangalaman & 33.30 & 8.00 \\
+sebagian salah & pair\_S03\_0072 & bener bener luar biasa endah & bene bene luar biasa endah & 40.00 & 7.10 \\
+paling salah & pair\_S03\_0033 & panasaran we ningalina & pansaan mah beuh ningali mah & 166.70 & 54.50 \\
+paling salah & kel\_S02\_0001 & assalamualaikum warrahmatullahi wabarakatuh & salamu alaikum warohmatullah wa barokatuh & 166.70 & 18.60 \\
+paling salah & pair\_S08\_0071 & kadaharan hasunda anupang dipikara sekuranteh & adaharan haseude anu pang dipikarese ku rame teh & 160.00 & 26.70 \\
+\bottomrule
+\end{tabular}}
+\end{table}

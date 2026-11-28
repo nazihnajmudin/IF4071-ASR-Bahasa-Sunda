@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Pengaruh variasi eksperimen terhadap baseline r02 (greedy)}
+\label{tab:experiment_effects}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllllllllllll}
+\toprule
+run\_id & faktor & WER\_val & CER\_val & WER\_test & CER\_test & dWER\_val & dWER\_test & dCER\_val & dCER\_test & trainable\_params & best\_eval\_loss & duration\_min \\
+\midrule
+r01\_zeroshot & pretrained (tanpa fine-tuning) & 78.49 & 35.15 & 84.55 & 43.06 & 33.60 & 23.71 & 18.31 & 20.22 & nan & nan & 66.70 \\
+r02\_qlora\_base & baseline QLoRA (lr 4e-5, r16, 3 epoch, llm) & 44.89 & 16.84 & 60.84 & 22.84 & 0.00 & 0.00 & 0.00 & 0.00 & 39976960.00 & 1.13 & 255.60 \\
+r03\_qlora\_rms\_vad & preprocessing audio: RMS norm + VAD & 43.97 & 16.34 & 60.01 & 21.99 & -0.92 & -0.83 & -0.50 & -0.85 & 39976960.00 & 1.09 & 206.90 \\
+r04\_qlora\_lr\_var & learning rate 2e-5 & 48.20 & 16.99 & 64.14 & 22.84 & 3.31 & 3.30 & 0.15 & 0.00 & 39976960.00 & 1.23 & 218.60 \\
+r05\_qlora\_rank\_var & LoRA rank 8 / alpha 16 & 46.04 & 16.99 & 61.45 & 22.31 & 1.15 & 0.61 & 0.15 & -0.53 & 19988480.00 & 1.18 & 198.10 \\
+r06\_qlora\_epochs\_var & 4 epoch & 43.24 & 16.23 & 60.86 & 22.36 & -1.66 & 0.02 & -0.61 & -0.48 & 39976960.00 & 1.12 & 266.20 \\
+r07\_qlora\_llm\_audio & LoRA pada LLM + audio encoder & 38.11 & 13.26 & 54.47 & 18.85 & -6.78 & -6.37 & -3.58 & -3.99 & 43909120.00 & 0.97 & 227.60 \\
+\bottomrule
+\end{tabular}}
+\end{table}

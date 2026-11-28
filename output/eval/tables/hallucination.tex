@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\caption{Gejala halusinasi per sistem}
+\label{tab:hallucination}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllllllll}
+\toprule
+run\_id & decoding & split & non\_latin & empty & too\_long & repetition & n\_utt & insertion\_share\_\% \\
+\midrule
+r01\_zeroshot & beam3 & test & 5 & 1 & 11 & 9 & 659 & 12.38 \\
+r01\_zeroshot & beam3 & val & 3 & 1 & 5 & 4 & 635 & 10.45 \\
+r01\_zeroshot & greedy & test & 20 & 0 & 2 & 3 & 659 & 5.83 \\
+r01\_zeroshot & greedy & val & 15 & 0 & 1 & 0 & 635 & 6.39 \\
+r02\_qlora\_base & beam3 & test & 2 & 0 & 1 & 1 & 659 & 9.84 \\
+r02\_qlora\_base & beam3 & val & 0 & 0 & 0 & 0 & 635 & 10.61 \\
+r02\_qlora\_base & greedy & test & 2 & 0 & 1 & 1 & 659 & 10.38 \\
+r02\_qlora\_base & greedy & val & 2 & 0 & 0 & 0 & 635 & 11.61 \\
+r03\_qlora\_rms\_vad & greedy & test & 2 & 0 & 0 & 0 & 659 & 10.29 \\
+r03\_qlora\_rms\_vad & greedy & val & 1 & 0 & 0 & 0 & 635 & 11.65 \\
+r04\_qlora\_lr\_var & greedy & test & 1 & 0 & 0 & 0 & 659 & 9.68 \\
+r04\_qlora\_lr\_var & greedy & val & 0 & 0 & 0 & 0 & 635 & 10.20 \\
+r05\_qlora\_rank\_var & greedy & test & 5 & 0 & 0 & 0 & 659 & 9.28 \\
+r05\_qlora\_rank\_var & greedy & val & 0 & 0 & 1 & 1 & 635 & 11.24 \\
+r06\_qlora\_epochs\_var & greedy & test & 2 & 0 & 0 & 0 & 659 & 10.56 \\
+r06\_qlora\_epochs\_var & greedy & val & 2 & 0 & 0 & 0 & 635 & 10.84 \\
+r07\_qlora\_llm\_audio & greedy & test & 0 & 0 & 0 & 0 & 659 & 9.58 \\
+r07\_qlora\_llm\_audio & greedy & val & 2 & 0 & 0 & 0 & 635 & 10.56 \\
+\bottomrule
+\end{tabular}}
+\end{table}

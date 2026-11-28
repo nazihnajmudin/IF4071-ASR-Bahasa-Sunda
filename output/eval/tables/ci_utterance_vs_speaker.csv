@@ -1,0 +1,7 @@
+sistem,resampling,WER,CI_lo,CI_hi
+r01_zeroshot/greedy,ujaran,84.55,82.61,86.54
+r01_zeroshot/greedy,speaker,84.55,79.22,90.37
+r02_qlora_base/greedy,ujaran,60.84,58.85,62.95
+r02_qlora_base/greedy,speaker,60.84,50.57,69.12
+r07_qlora_llm_audio/greedy,ujaran,54.47,52.58,56.39
+r07_qlora_llm_audio/greedy,speaker,54.47,43.78,63.6

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Greedy vs beam search}
+\label{tab:decoding_comparison}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllllll}
+\toprule
+run\_id & split & decoding & WER & CER & ins\% & del\% \\
+\midrule
+r01\_zeroshot & test & beam3 & 88.20 & 47.10 & 10.92 & 15.92 \\
+r01\_zeroshot & test & greedy & 84.55 & 43.06 & 4.93 & 18.93 \\
+r02\_qlora\_base & test & beam3 & 56.11 & 20.15 & 5.52 & 5.79 \\
+r02\_qlora\_base & test & greedy & 60.84 & 22.84 & 6.32 & 6.12 \\
+r01\_zeroshot & val & beam3 & 78.90 & 36.35 & 8.24 & 12.44 \\
+r01\_zeroshot & val & greedy & 78.49 & 35.15 & 5.02 & 14.43 \\
+r02\_qlora\_base & val & beam3 & 39.93 & 14.46 & 4.23 & 4.69 \\
+r02\_qlora\_base & val & greedy & 44.89 & 16.84 & 5.21 & 4.91 \\
+\bottomrule
+\end{tabular}}
+\end{table}

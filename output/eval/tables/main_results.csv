@@ -1,0 +1,10 @@
+run_id,decoding,type,WER_val,CER_val,WER_test,CER_test,WER_val_lo,WER_val_hi,WER_test_lo,WER_test_hi
+r01_zeroshot,beam3,zero-shot,78.9,36.35,88.2,47.1,76.32,81.48,85.13,91.26
+r01_zeroshot,greedy,zero-shot,78.49,35.15,84.55,43.06,76.56,80.4,82.61,86.54
+r02_qlora_base,beam3,qlora,39.93,14.46,56.11,20.15,37.62,42.12,54.1,58.12
+r02_qlora_base,greedy,qlora,44.89,16.84,60.84,22.84,42.52,47.09,58.85,62.95
+r03_qlora_rms_vad,greedy,qlora,43.97,16.34,60.01,21.99,41.46,46.12,57.95,61.97
+r04_qlora_lr_var,greedy,qlora,48.2,16.99,64.14,22.84,45.89,50.41,62.24,66.01
+r05_qlora_rank_var,greedy,qlora,46.04,16.99,61.45,22.31,43.57,48.38,59.47,63.37
+r06_qlora_epochs_var,greedy,qlora,43.24,16.23,60.86,22.36,40.94,45.39,58.87,62.85
+r07_qlora_llm_audio,greedy,qlora,38.11,13.26,54.47,18.85,35.89,40.25,52.58,56.39

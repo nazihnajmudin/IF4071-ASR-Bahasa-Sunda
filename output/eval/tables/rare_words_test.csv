@@ -1,0 +1,16 @@
+run_id,decoding,split,freq_bucket,tokens,errors,word_error_rate,system
+r01_zeroshot,greedy,test,0 (OOV),1325,1140,86.04,zero-shot
+r01_zeroshot,greedy,test,1-2,521,410,78.69,zero-shot
+r01_zeroshot,greedy,test,3-9,874,660,75.51,zero-shot
+r01_zeroshot,greedy,test,10-49,1201,978,81.43,zero-shot
+r01_zeroshot,greedy,test,>=50,1620,1224,75.56,zero-shot
+r02_qlora_base,greedy,test,0 (OOV),1325,1120,84.53,baseline FT
+r02_qlora_base,greedy,test,1-2,521,358,68.71,baseline FT
+r02_qlora_base,greedy,test,3-9,874,510,58.35,baseline FT
+r02_qlora_base,greedy,test,10-49,1201,543,45.21,baseline FT
+r02_qlora_base,greedy,test,>=50,1620,490,30.25,baseline FT
+r07_qlora_llm_audio,greedy,test,0 (OOV),1325,1086,81.96,terbaik
+r07_qlora_llm_audio,greedy,test,1-2,521,325,62.38,terbaik
+r07_qlora_llm_audio,greedy,test,3-9,874,442,50.57,terbaik
+r07_qlora_llm_audio,greedy,test,10-49,1201,471,39.22,terbaik
+r07_qlora_llm_audio,greedy,test,>=50,1620,405,25.0,terbaik

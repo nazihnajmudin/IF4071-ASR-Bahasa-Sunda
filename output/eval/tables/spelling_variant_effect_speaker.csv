@@ -1,0 +1,13 @@
+run_id,decoding,speaker,WER_unified,WER
+r01_zeroshot,greedy,kel_S02,81.49,81.66
+r01_zeroshot,greedy,kel_S09,73.66,73.79
+r01_zeroshot,greedy,pair_S03,93.3,93.3
+r01_zeroshot,greedy,pair_S08,83.52,84.88
+r02_qlora_base,greedy,kel_S02,53.6,53.66
+r02_qlora_base,greedy,kel_S09,43.68,43.68
+r02_qlora_base,greedy,pair_S03,67.04,67.04
+r02_qlora_base,greedy,pair_S08,64.57,70.99
+r07_qlora_llm_audio,greedy,kel_S02,46.4,46.4
+r07_qlora_llm_audio,greedy,kel_S09,37.94,37.94
+r07_qlora_llm_audio,greedy,pair_S03,57.91,57.98
+r07_qlora_llm_audio,greedy,pair_S08,60.49,67.65

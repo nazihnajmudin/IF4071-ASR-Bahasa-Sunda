@@ -1,0 +1,38 @@
+\begin{table}[t]
+\centering
+\caption{Uji signifikansi berpasangan (WER)}
+\label{tab:significance_tests_wer}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llllllllllllll}
+\toprule
+uji & split & metric & A & B & delta & delta\_lo & delta\_hi & B\_better & B\_worse & tie & p\_bootstrap\_holm & p\_wilcoxon\_holm & significant \\
+\midrule
+zero-shot vs fine-tuning & val & WER & r01\_zeroshot/greedy & r02\_qlora\_base/greedy & -33.60 & -35.95 & -31.37 & 514 & 50 & 71 & 0.00 & 0.00 & True \\
+zero-shot vs fine-tuning & val & WER & r01\_zeroshot/greedy & r03\_qlora\_rms\_vad/greedy & -34.52 & -36.85 & -32.34 & 514 & 44 & 77 & 0.00 & 0.00 & True \\
+zero-shot vs fine-tuning & val & WER & r01\_zeroshot/greedy & r04\_qlora\_lr\_var/greedy & -30.29 & -32.54 & -28.18 & 494 & 53 & 88 & 0.00 & 0.00 & True \\
+zero-shot vs fine-tuning & val & WER & r01\_zeroshot/greedy & r05\_qlora\_rank\_var/greedy & -32.45 & -34.92 & -30.13 & 508 & 50 & 77 & 0.00 & 0.00 & True \\
+zero-shot vs fine-tuning & val & WER & r01\_zeroshot/greedy & r06\_qlora\_epochs\_var/greedy & -35.26 & -37.67 & -32.91 & 531 & 44 & 60 & 0.00 & 0.00 & True \\
+zero-shot vs fine-tuning & val & WER & r01\_zeroshot/greedy & r07\_qlora\_llm\_audio/greedy & -40.38 & -42.66 & -38.15 & 551 & 29 & 55 & 0.00 & 0.00 & True \\
+variasi vs r02 & val & WER & r02\_qlora\_base/greedy & r03\_qlora\_rms\_vad/greedy & -0.92 & -1.94 & 0.05 & 157 & 121 & 357 & 0.10 & 0.14 & False \\
+variasi vs r02 & val & WER & r02\_qlora\_base/greedy & r04\_qlora\_lr\_var/greedy & 3.31 & 2.19 & 4.43 & 127 & 235 & 273 & 0.00 & 0.00 & True \\
+variasi vs r02 & val & WER & r02\_qlora\_base/greedy & r05\_qlora\_rank\_var/greedy & 1.15 & 0.02 & 2.42 & 117 & 147 & 371 & 0.10 & 0.14 & False \\
+variasi vs r02 & val & WER & r02\_qlora\_base/greedy & r06\_qlora\_epochs\_var/greedy & -1.66 & -2.47 & -0.88 & 128 & 63 & 444 & 0.00 & 0.00 & True \\
+variasi vs r02 & val & WER & r02\_qlora\_base/greedy & r07\_qlora\_llm\_audio/greedy & -6.78 & -8.21 & -5.43 & 293 & 115 & 227 & 0.00 & 0.00 & True \\
+greedy vs beam3 & val & WER & r01\_zeroshot/greedy & r01\_zeroshot/beam3 & 0.40 & -1.22 & 2.43 & 184 & 131 & 320 & 0.67 & 0.08 & False \\
+greedy vs beam3 & val & WER & r02\_qlora\_base/greedy & r02\_qlora\_base/beam3 & -4.97 & -5.94 & -4.10 & 212 & 48 & 375 & 0.00 & 0.00 & True \\
+zero-shot vs fine-tuning & test & WER & r01\_zeroshot/greedy & r02\_qlora\_base/greedy & -23.71 & -25.91 & -21.52 & 480 & 72 & 107 & 0.00 & 0.00 & True \\
+zero-shot vs fine-tuning & test & WER & r01\_zeroshot/greedy & r03\_qlora\_rms\_vad/greedy & -24.54 & -26.83 & -22.33 & 484 & 77 & 98 & 0.00 & 0.00 & True \\
+zero-shot vs fine-tuning & test & WER & r01\_zeroshot/greedy & r04\_qlora\_lr\_var/greedy & -20.41 & -22.56 & -18.32 & 445 & 92 & 122 & 0.00 & 0.00 & True \\
+zero-shot vs fine-tuning & test & WER & r01\_zeroshot/greedy & r05\_qlora\_rank\_var/greedy & -23.10 & -25.30 & -21.01 & 478 & 71 & 110 & 0.00 & 0.00 & True \\
+zero-shot vs fine-tuning & test & WER & r01\_zeroshot/greedy & r06\_qlora\_epochs\_var/greedy & -23.70 & -26.05 & -21.58 & 471 & 75 & 113 & 0.00 & 0.00 & True \\
+zero-shot vs fine-tuning & test & WER & r01\_zeroshot/greedy & r07\_qlora\_llm\_audio/greedy & -30.08 & -32.37 & -27.79 & 520 & 45 & 94 & 0.00 & 0.00 & True \\
+variasi vs r02 & test & WER & r02\_qlora\_base/greedy & r03\_qlora\_rms\_vad/greedy & -0.83 & -1.84 & 0.13 & 142 & 125 & 392 & 0.25 & 0.56 & False \\
+variasi vs r02 & test & WER & r02\_qlora\_base/greedy & r04\_qlora\_lr\_var/greedy & 3.30 & 2.10 & 4.55 & 128 & 234 & 297 & 0.00 & 0.00 & True \\
+variasi vs r02 & test & WER & r02\_qlora\_base/greedy & r05\_qlora\_rank\_var/greedy & 0.61 & -0.41 & 1.63 & 116 & 145 & 398 & 0.51 & 0.56 & False \\
+variasi vs r02 & test & WER & r02\_qlora\_base/greedy & r06\_qlora\_epochs\_var/greedy & 0.02 & -0.86 & 0.96 & 107 & 97 & 455 & 1.00 & 0.85 & False \\
+variasi vs r02 & test & WER & r02\_qlora\_base/greedy & r07\_qlora\_llm\_audio/greedy & -6.37 & -7.76 & -4.97 & 298 & 130 & 231 & 0.00 & 0.00 & True \\
+greedy vs beam3 & test & WER & r01\_zeroshot/greedy & r01\_zeroshot/beam3 & 3.65 & 0.98 & 6.37 & 162 & 143 & 354 & 0.00 & 0.53 & False \\
+greedy vs beam3 & test & WER & r02\_qlora\_base/greedy & r02\_qlora\_base/beam3 & -4.73 & -5.68 & -3.74 & 196 & 57 & 406 & 0.00 & 0.00 & True \\
+\bottomrule
+\end{tabular}}
+\end{table}

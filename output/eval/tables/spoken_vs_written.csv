@@ -1,0 +1,4 @@
+run_id,decoding,split,wrong_utts,seg_only_utts,seg_only_%_of_wrong,CER_nospace,substitutions,near_miss,near_miss_%
+r01_zeroshot,greedy,test,658,1,0.15,43.11,3363,442,13.14
+r02_qlora_base,greedy,test,638,4,0.63,22.17,2682,505,18.83
+r07_qlora_llm_audio,greedy,test,625,5,0.8,18.35,2385,530,22.22

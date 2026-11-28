@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{CI 95\% WER test: resampling ujaran vs penutur}
+\label{tab:ci_utterance_vs_speaker}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllll}
+\toprule
+sistem & resampling & WER & CI\_lo & CI\_hi \\
+\midrule
+r01\_zeroshot/greedy & ujaran & 84.55 & 82.61 & 86.54 \\
+r01\_zeroshot/greedy & speaker & 84.55 & 79.22 & 90.37 \\
+r02\_qlora\_base/greedy & ujaran & 60.84 & 58.85 & 62.95 \\
+r02\_qlora\_base/greedy & speaker & 60.84 & 50.57 & 69.12 \\
+r07\_qlora\_llm\_audio/greedy & ujaran & 54.47 & 52.58 & 56.39 \\
+r07\_qlora\_llm\_audio/greedy & speaker & 54.47 & 43.78 & 63.60 \\
+\bottomrule
+\end{tabular}}
+\end{table}

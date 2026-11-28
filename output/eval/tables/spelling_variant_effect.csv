@@ -1,0 +1,4 @@
+run_id,decoding,split,WER_unified,CER_unified,WER_original,CER_original
+r01_zeroshot,greedy,test,84.08,43.06,84.55,43.06
+r02_qlora_base,greedy,test,58.94,22.54,60.84,22.84
+r07_qlora_llm_audio,greedy,test,52.36,18.53,54.47,18.85

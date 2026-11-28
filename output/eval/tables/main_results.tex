@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{WER dan CER (\%) per sistem; CI 95\% bootstrap ujaran}
+\label{tab:main_results}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllllllllll}
+\toprule
+run\_id & decoding & type & WER\_val & CER\_val & WER\_test & CER\_test & WER\_val\_lo & WER\_val\_hi & WER\_test\_lo & WER\_test\_hi \\
+\midrule
+r01\_zeroshot & beam3 & zero-shot & 78.90 & 36.35 & 88.20 & 47.10 & 76.32 & 81.48 & 85.13 & 91.26 \\
+r01\_zeroshot & greedy & zero-shot & 78.49 & 35.15 & 84.55 & 43.06 & 76.56 & 80.40 & 82.61 & 86.54 \\
+r02\_qlora\_base & beam3 & qlora & 39.93 & 14.46 & 56.11 & 20.15 & 37.62 & 42.12 & 54.10 & 58.12 \\
+r02\_qlora\_base & greedy & qlora & 44.89 & 16.84 & 60.84 & 22.84 & 42.52 & 47.09 & 58.85 & 62.95 \\
+r03\_qlora\_rms\_vad & greedy & qlora & 43.97 & 16.34 & 60.01 & 21.99 & 41.46 & 46.12 & 57.95 & 61.97 \\
+r04\_qlora\_lr\_var & greedy & qlora & 48.20 & 16.99 & 64.14 & 22.84 & 45.89 & 50.41 & 62.24 & 66.01 \\
+r05\_qlora\_rank\_var & greedy & qlora & 46.04 & 16.99 & 61.45 & 22.31 & 43.57 & 48.38 & 59.47 & 63.37 \\
+r06\_qlora\_epochs\_var & greedy & qlora & 43.24 & 16.23 & 60.86 & 22.36 & 40.94 & 45.39 & 58.87 & 62.85 \\
+r07\_qlora\_llm\_audio & greedy & qlora & 38.11 & 13.26 & 54.47 & 18.85 & 35.89 & 40.25 & 52.58 & 56.39 \\
+\bottomrule
+\end{tabular}}
+\end{table}

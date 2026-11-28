@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Konfigurasi run}
+\label{tab:run_configs}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llllllllllllll}
+\toprule
+run\_id & type & data\_variant & learning\_rate & epochs & lora\_r & lora\_alpha & lora\_scope & decodings & trainable\_params & best\_checkpoint & best\_eval\_loss & gpu & duration\_min \\
+\midrule
+r01\_zeroshot & zero-shot & base & nan & nan & nan & nan & nan & greedy, beam3 & nan & nan & nan & Tesla T4 & 66.70 \\
+r02\_qlora\_base & qlora & base & 4e-05 & 3.00 & 16.00 & 32.00 & llm & greedy, beam3 & 39976960.00 & checkpoint-300 & 1.13 & Tesla T4 & 255.60 \\
+r03\_qlora\_rms\_vad & qlora & vad\_rms & 4e-05 & 3.00 & 16.00 & 32.00 & llm & greedy & 39976960.00 & checkpoint-300 & 1.09 & Tesla T4 & 206.90 \\
+r04\_qlora\_lr\_var & qlora & base & 2e-05 & 3.00 & 16.00 & 32.00 & llm & greedy & 39976960.00 & checkpoint-372 & 1.23 & Tesla T4 & 218.60 \\
+r05\_qlora\_rank\_var & qlora & base & 4e-05 & 3.00 & 8.00 & 16.00 & llm & greedy & 19988480.00 & checkpoint-372 & 1.18 & Tesla T4 & 198.10 \\
+r06\_qlora\_epochs\_var & qlora & base & 4e-05 & 4.00 & 16.00 & 32.00 & llm & greedy & 39976960.00 & checkpoint-300 & 1.12 & Tesla T4 & 266.20 \\
+r07\_qlora\_llm\_audio & qlora & base & 4e-05 & 3.00 & 16.00 & 32.00 & llm+audio & greedy & 43909120.00 & checkpoint-300 & 0.97 & Tesla T4 & 227.60 \\
+\bottomrule
+\end{tabular}}
+\end{table}

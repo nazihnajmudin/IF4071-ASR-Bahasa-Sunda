@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{WER test sebelum dan sesudah penyamaan varian ejaan (diagnostik)}
+\label{tab:spelling_variant_effect}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllllll}
+\toprule
+run\_id & decoding & split & WER\_unified & CER\_unified & WER\_original & CER\_original \\
+\midrule
+r01\_zeroshot & greedy & test & 84.08 & 43.06 & 84.55 & 43.06 \\
+r02\_qlora\_base & greedy & test & 58.94 & 22.54 & 60.84 & 22.84 \\
+r07\_qlora\_llm\_audio & greedy & test & 52.36 & 18.53 & 54.47 & 18.85 \\
+\bottomrule
+\end{tabular}}
+\end{table}

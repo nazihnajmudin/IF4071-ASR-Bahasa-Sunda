@@ -1,0 +1,8 @@
+run_id,type,data_variant,learning_rate,epochs,lora_r,lora_alpha,lora_scope,decodings,trainable_params,best_checkpoint,best_eval_loss,gpu,duration_min
+r01_zeroshot,zero-shot,base,,,,,,"greedy, beam3",,,,Tesla T4,66.7
+r02_qlora_base,qlora,base,4e-05,3.0,16.0,32.0,llm,"greedy, beam3",39976960.0,checkpoint-300,1.13,Tesla T4,255.6
+r03_qlora_rms_vad,qlora,vad_rms,4e-05,3.0,16.0,32.0,llm,greedy,39976960.0,checkpoint-300,1.09,Tesla T4,206.9
+r04_qlora_lr_var,qlora,base,2e-05,3.0,16.0,32.0,llm,greedy,39976960.0,checkpoint-372,1.23,Tesla T4,218.6
+r05_qlora_rank_var,qlora,base,4e-05,3.0,8.0,16.0,llm,greedy,19988480.0,checkpoint-372,1.18,Tesla T4,198.1
+r06_qlora_epochs_var,qlora,base,4e-05,4.0,16.0,32.0,llm,greedy,39976960.0,checkpoint-300,1.12,Tesla T4,266.2
+r07_qlora_llm_audio,qlora,base,4e-05,3.0,16.0,32.0,llm+audio,greedy,43909120.0,checkpoint-300,0.97,Tesla T4,227.6

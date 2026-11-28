@@ -1,0 +1,10 @@
+Ujaran,Transkripsi Referensi,r01_zeroshot/greedy,WER r01_zeroshot/greedy,r02_qlora_base/greedy,WER r02_qlora_base/greedy,r07_qlora_llm_audio/greedy,WER r07_qlora_llm_audio/greedy
+pair_S03_0114,jadi ya mun dipikir pikir deui,dadiyapikirerey,100.0,henteu dia mun dinya pikeur,83.3,jadi ya mun dipikir pikir deui,0.0
+kel_S02_0118,abdi lahirna di jakarta,abdi lahar na di jakarta,50.0,abdi lahirna di jakarta,0.0,abdi lahirna di jakarta,0.0
+kel_S09_0042,tapi raosna bagja pisan,tapi raus na bagja pisan,50.0,tapi raosna bagja pisan,0.0,tapi raosna bagja pisan,0.0
+kel_S09_0007,tapi ari geus kadenge sora adzan ti masjid caket bumi abdi teu tiasa sare deui,tapi ari giyos kadoe sora azan timasji tuket bumi abdiyati tiyasa sari dayu,73.3,tapi ari geus kadenge sora ayeun ti masjid tuket bumi abdi teh ti asah sare deu,40.0,tapi ari geus kadenge soraya azan ti masjid caket bumi abdi teh ti asah sare deui,33.3
+kel_S02_0064,sareng sharing pangalaman,sring sring pangkalan,100.0,sareng sareng pangalaman,33.3,sareng sareng pangalaman,33.3
+pair_S03_0072,bener bener luar biasa endah,bunuh bunuh luar jangan disandai,80.0,bener bener luar biasa endah,0.0,bene bene luar biasa endah,40.0
+pair_S03_0033,panasaran we ningalina,candasak nanging agen,100.0,sakapeung meuli ngagini,100.0,pansaan mah beuh ningali mah,166.7
+kel_S02_0001,assalamualaikum warrahmatullahi wabarakatuh,assalamualaikum warohmatullahi wabarakatuh,33.3,salamu alaikum warohmatullah wa barokatuh,166.7,salamu alaikum warohmatullah wa barokatuh,166.7
+pair_S08_0071,kadaharan hasunda anupang dipikara sekuranteh,daharanyosunda anupangdikarsa kowarante,100.0,kadaharan haseuna anu pang dipikarese kuurang teh,120.0,adaharan haseude anu pang dipikarese ku rame teh,160.0

@@ -1,0 +1,15 @@
+system,corpus,n_utt,n_words,WER,CER,sub%,del%,ins%,mean_utt_WER,SER
+r01_zeroshot/greedy,kelompok,319,2474,79.22,35.43,58.12,16.94,4.16,82.96,99.69
+r01_zeroshot/greedy,pair,340,3067,88.85,49.19,62.76,20.54,5.54,92.17,100.0
+r02_qlora_base/greedy,kelompok,319,2474,50.57,17.29,39.81,4.77,5.98,54.47,94.98
+r02_qlora_base/greedy,pair,340,3067,69.12,27.3,55.33,7.21,6.59,72.37,98.53
+r03_qlora_rms_vad/greedy,kelompok,319,2474,50.93,17.33,39.89,5.25,5.78,54.83,95.3
+r03_qlora_rms_vad/greedy,pair,340,3067,67.33,25.74,53.24,7.6,6.49,71.61,98.82
+r04_qlora_lr_var/greedy,kelompok,319,2474,54.89,18.19,42.72,6.59,5.58,59.52,96.24
+r04_qlora_lr_var/greedy,pair,340,3067,71.6,26.57,57.06,7.83,6.72,75.04,98.53
+r05_qlora_rank_var/greedy,kelompok,319,2474,51.58,17.35,40.58,6.1,4.89,55.94,95.61
+r05_qlora_rank_var/greedy,pair,340,3067,69.42,26.3,55.0,8.05,6.36,72.66,98.24
+r06_qlora_epochs_var/greedy,kelompok,319,2474,50.28,16.91,39.45,5.05,5.78,54.39,95.3
+r06_qlora_epochs_var/greedy,pair,340,3067,69.38,26.73,54.84,7.6,6.94,73.16,98.53
+r07_qlora_llm_audio/greedy,kelompok,319,2474,43.78,13.97,34.03,5.21,4.53,46.22,90.91
+r07_qlora_llm_audio/greedy,pair,340,3067,63.09,22.77,50.31,7.01,5.77,65.48,98.53

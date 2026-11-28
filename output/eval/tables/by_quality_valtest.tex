@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{WER/CER val+test per label quality}
+\label{tab:by_quality_valtest}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllllllllll}
+\toprule
+system & quality & n\_utt & n\_words & WER & CER & sub\% & del\% & ins\% & mean\_utt\_WER & SER \\
+\midrule
+r01\_zeroshot/greedy & Acceptable & 65 & 576 & 82.47 & 43.47 & 58.68 & 17.53 & 6.25 & 83.70 & 100.00 \\
+r01\_zeroshot/greedy & Good & 1229 & 10703 & 81.42 & 38.76 & 59.92 & 16.59 & 4.91 & 84.54 & 99.67 \\
+r02\_qlora\_base/greedy & Acceptable & 65 & 576 & 56.94 & 23.75 & 43.92 & 6.42 & 6.60 & 60.62 & 95.38 \\
+r02\_qlora\_base/greedy & Good & 1229 & 10703 & 52.50 & 19.55 & 41.33 & 5.46 & 5.71 & 56.49 & 95.36 \\
+r03\_qlora\_rms\_vad/greedy & Acceptable & 65 & 576 & 58.33 & 24.35 & 44.44 & 6.60 & 7.29 & 61.83 & 95.38 \\
+r03\_qlora\_rms\_vad/greedy & Good & 1229 & 10703 & 51.50 & 18.81 & 40.51 & 5.44 & 5.55 & 55.92 & 94.96 \\
+r04\_qlora\_lr\_var/greedy & Acceptable & 65 & 576 & 59.20 & 23.72 & 45.66 & 7.47 & 6.08 & 63.06 & 96.92 \\
+r04\_qlora\_lr\_var/greedy & Good & 1229 & 10703 & 55.86 & 19.63 & 44.02 & 6.33 & 5.52 & 60.01 & 97.23 \\
+r05\_qlora\_rank\_var/greedy & Acceptable & 65 & 576 & 57.12 & 24.15 & 44.97 & 6.94 & 5.21 & 61.26 & 95.38 \\
+r05\_qlora\_rank\_var/greedy & Good & 1229 & 10703 & 53.42 & 19.33 & 41.76 & 6.21 & 5.45 & 57.48 & 96.01 \\
+r06\_qlora\_epochs\_var/greedy & Acceptable & 65 & 576 & 56.94 & 23.52 & 44.10 & 6.25 & 6.60 & 60.96 & 96.92 \\
+r06\_qlora\_epochs\_var/greedy & Good & 1229 & 10703 & 51.62 & 18.98 & 40.44 & 5.70 & 5.48 & 55.72 & 95.20 \\
+r07\_qlora\_llm\_audio/greedy & Acceptable & 65 & 576 & 49.83 & 19.41 & 37.15 & 7.29 & 5.38 & 52.50 & 90.77 \\
+r07\_qlora\_llm\_audio/greedy & Good & 1229 & 10703 & 45.95 & 15.80 & 36.06 & 5.32 & 4.57 & 48.56 & 91.86 \\
+\bottomrule
+\end{tabular}}
+\end{table}

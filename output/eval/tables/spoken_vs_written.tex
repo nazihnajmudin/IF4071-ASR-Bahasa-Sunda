@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{Error segmentasi kata dan near-miss}
+\label{tab:spoken_vs_written}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llllllllll}
+\toprule
+run\_id & decoding & split & wrong\_utts & seg\_only\_utts & seg\_only\_\%\_of\_wrong & CER\_nospace & substitutions & near\_miss & near\_miss\_\% \\
+\midrule
+r01\_zeroshot & greedy & test & 658 & 1 & 0.15 & 43.11 & 3363 & 442 & 13.14 \\
+r02\_qlora\_base & greedy & test & 638 & 4 & 0.63 & 22.17 & 2682 & 505 & 18.83 \\
+r07\_qlora\_llm\_audio & greedy & test & 625 & 5 & 0.80 & 18.35 & 2385 & 530 & 22.22 \\
+\bottomrule
+\end{tabular}}
+\end{table}
