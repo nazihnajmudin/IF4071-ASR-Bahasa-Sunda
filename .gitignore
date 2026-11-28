@@ -233,13 +233,8 @@ data/processed/*
 !data/processed/audio
 
 # Run Artifacts
-output/inbox/*
-!output/inbox/.gitkeep
-!output/inbox/r01_zeroshot.zip
-!output/inbox/r02_qlora_base.zip
-!output/inbox/r03_qlora_rms_vad.zip
-!output/inbox/r04_qlora_lr_var.zip
 output/runs/*/best/
+output/runs/*/checkpoints/
 
 # LaTeX Build
 docs/report/*.aux
