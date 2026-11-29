@@ -221,6 +221,7 @@ __marimo__/
 
 # Internal
 internal/
+docs/plan.md
 
 # Data
 data/raw/*
@@ -237,6 +238,7 @@ output/runs/*/best/
 output/runs/*/checkpoints/
 
 # LaTeX Build
+docs/report/
 docs/report/*.aux
 docs/report/*.bbl
 docs/report/*.blg
