@@ -61,9 +61,26 @@
 % Even though `american`, `english` and `USenglish` are synonyms for babel package (according to https://tex.stackexchange.com/questions/12775/babel-english-american-usenglish), the llncs document class is prepared to avoid the overriding of certain names (such as "Abstract." -> "Abstract" or "Fig." -> "Figure") when using `english`, but not when using the other 2.
 % english has to go last to set it as the default language
 % ngerman tidak selalu terpasang (texlive-lang-german)
-\IfFileExists{ngerman.ldf}{\usepackage[ngerman,main=english]{babel}}{\usepackage[main=english]{babel}}
+% Indonesian Document Language
+\IfFileExists{ngerman.ldf}{\usepackage[ngerman,english,main=indonesian]{babel}}{\usepackage[english,main=indonesian]{babel}}
 % babel replaces IEEEtran's "Fig." by "Figure"; the IEEE Editorial Style Manual asks for "Fig. 1." in captions
 \addto\captionsenglish{\renewcommand{\figurename}{Fig.}}
+\addto\captionsindonesian{%
+  \renewcommand{\figurename}{Gambar}%
+  \renewcommand{\tablename}{Tabel}%
+  \renewcommand{\abstractname}{Abstrak}%
+  \renewcommand{\refname}{Referensi}%
+}
+\providecommand{\IEEEkeywordsname}{}
+\renewcommand{\IEEEkeywordsname}{Kata Kunci}
+% Author Rows
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
 %
 % Hint by http://tex.stackexchange.com/a/321066/9075 -> enable "= as dashes
 \IfFileExists{ngerman.ldf}{\addto\extrasenglish{\languageshorthands{ngerman}\useshorthands{"}}}{} % chktex 18
@@ -423,6 +440,9 @@
 % examples. Loading pgfplots pulls in tikz.
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+% Indonesian Number Format
+\pgfkeys{/pgf/number format/.cd,use comma,1000 sep={.}}
 
 % longtable: tables that automatically break across page boundaries.
 \usepackage{longtable}
@@ -849,122 +869,482 @@
   \suppressonecharbreak
 \fi
 \begin{document}
-% Enable following command if you need to typeset "IEEEpubid".
-% See https://bytefreaks.net/tag/ieeeoverridecommandlockouts for details.
-%\IEEEoverridecommandlockouts
 
-\title{Pengenalan Ucapan Otomatis Bahasa Sunda\\ dengan Audio-Language Model}
+\title{Pengenalan Ucapan Otomatis Bahasa Sunda\\ dengan \emph{Audio-Language Model} Qwen2-Audio dan QLoRA}
 
-% \anon{...} hides the authors in the anonymous version
 \author{%
-  \IEEEauthorblockN{\anon{Anggota A, Anggota B, Anggota C, Anggota D, Anggota E}}
-  \IEEEauthorblockA{\anon{Institut Teknologi Bandung\\
-      email@example.org}}
+  \IEEEauthorblockN{Bagas Noor Fadhilah}
+  \IEEEauthorblockA{\textit{Institut Teknologi Bandung}\\
+    18223115\\
+    18223115@mahasiswa.itb.ac.id\\
+    18223115@std.stei.itb.ac.id}
+  \and
+  \IEEEauthorblockN{Ahmad Wafi Idzharulhaqq}
+  \IEEEauthorblockA{\textit{Institut Teknologi Bandung}\\
+    13523131\\
+    13523131@mahasiswa.itb.ac.id\\
+    13523131@std.stei.itb.ac.id}
+  \and
+  \IEEEauthorblockN{Raihan Muhammad Daffa}
+  \IEEEauthorblockA{\textit{Institut Teknologi Bandung}\\
+    18223140\\
+    18223140@mahasiswa.itb.ac.id\\
+    18223140@std.stei.itb.ac.id}
+  \linebreakand
+  \IEEEauthorblockN{Muhammad Rizain Firdaus}
+  \IEEEauthorblockA{\textit{Institut Teknologi Bandung}\\
+    13523164\\
+    13523164@mahasiswa.itb.ac.id\\
+    13523164@std.stei.itb.ac.id}
+  \and
+  \IEEEauthorblockN{Muhammad Nazih Najmudin}
+  \IEEEauthorblockA{\textit{Institut Teknologi Bandung}\\
+    13523144\\
+    13523144@mahasiswa.itb.ac.id\\
+    13523144@std.stei.itb.ac.id}
 }
 
-
-% use for special paper notices
-%\IEEEspecialpapernotice{(Invited Paper)}
-
-% make the title area
 \maketitle
 
-% Page numbers: enable for submissions/reviews and non-IEEE use (e.g., THU term papers).
-% Keep disabled for the IEEE camera-ready version; IEEE adds page numbers itself.
-%\pagestyle{plain}
-
-% In case you want to add a copyright statement.
-% Works only in the compsoc conference mode.
-%
-% Source: https://tex.stackexchange.com/a/325013/9075
-%
-% All possible solutions:
-%  - https://tex.stackexchange.com/a/325013/9075
-%  - https://tex.stackexchange.com/a/279134/9075
-%  - https://tex.stackexchange.com/q/279789/9075 (TikZ)
-%  - https://tex.stackexchange.com/a/200330/9075 - for non-compsocc papers
-\iffalse
-  \IEEEoverridecommandlockouts
-  \IEEEpubid{\begin{minipage}{\textwidth}\ \\[12pt] \centering
-      % IEEE\@. : after a capital letter, LaTeX takes the period for an abbreviation and sets the narrow space;
-      % \@ restores the sentence space, since the sentence ends here.
-      1551-3203 \copyright 2015 IEEE\@. % chktex 8
-      Personal use is permitted, but republication/redistribution requires IEEE permission.
-      \\
-      See \url{https://www.ieee.org/publications_standards/publications/rights/index.html} for more information.
-    \end{minipage}}
-\fi
-
 \begin{abstract}
-Abstrak.
-
+Bahasa Sunda dituturkan oleh sekitar 34 juta orang, tetapi data ucapannya hampir tidak terwakili pada model pengenalan ucapan berskala besar. Penelitian ini membangun sistem pengenalan ucapan otomatis (ASR) bahasa Sunda dengan \emph{audio-language model} Qwen2-Audio-7B-Instruct yang diadaptasi melalui QLoRA. Data berasal dari dua korpus berisi 3.270 ujaran (3,74 jam) dari 20 penutur yang dibagi secara \emph{speaker-independent}. Tujuh konfigurasi dievaluasi, yaitu \emph{zero-shot}, \emph{baseline} QLoRA, serta variasi \emph{preprocessing} audio, \emph{learning rate}, \emph{rank} LoRA, jumlah \emph{epoch}, dan cakupan modul LoRA, ditambah perbandingan \emph{greedy decoding} dan \emph{beam search}. \emph{Fine-tuning} menurunkan WER data uji dari 84,55\% menjadi 60,84\%, dan penerapan LoRA pada \emph{encoder} audio sekaligus model bahasa menghasilkan WER 54,47\% dan CER 18,85\%. Perbaikan tersebut signifikan menurut \emph{paired bootstrap} dan uji Wilcoxon dengan koreksi Holm. Analisis kesalahan menunjukkan bahwa kata jarang, variasi ejaan transkripsi, dan perbedaan antarpenutur merupakan sumber kesalahan utama, sedangkan halusinasi keluaran yang muncul pada kondisi \emph{zero-shot} hilang setelah \emph{fine-tuning}.
 \end{abstract}
 
-% For peer review papers, you can put extra information on the cover
-% page as needed:
-% \ifCLASSOPTIONpeerreview
-% \begin{center} \bfseries EDICS Category: 3-BBND \end{center}
-% \fi
-%
-% For peerreview papers, this IEEEtran command inserts a page break and
-% creates the second title. It will be ignored for other modes.
-\IEEEpeerreviewmaketitle
-
+\begin{IEEEkeywords}
+pengenalan ucapan otomatis, bahasa Sunda, \emph{audio-language model}, Qwen2-Audio, QLoRA, bahasa bersumber daya rendah
+\end{IEEEkeywords}
 
 \section{Pendahuluan}
 \label{sec:pendahuluan}
-Latar belakang dan tujuan.
+Bahasa Sunda memiliki jumlah penutur terbesar kedua di antara bahasa daerah di Indonesia, yaitu sekitar 34 juta penutur~\cite[hlm.~7227]{aji2022one}, tetapi sumber daya ucapannya untuk ASR masih sangat terbatas. Whisper, model ASR multibahasa yang dilatih dengan 680.000 jam data, hanya menggunakan 0,1 jam data transkripsi bahasa Sunda, sementara bahasa Indonesia memperoleh 1.014 jam~\cite[hlm.~28492, 28517]{radford2023whisper}. Keterbatasan ini berdampak langsung pada kinerja karena log WER suatu bahasa berkorelasi kuat dengan log jumlah data latih bahasa tersebut, dengan koefisien korelasi kuadrat 0,83~\cite[hlm.~28497]{radford2023whisper}. Korpus terbuka bahasa Sunda yang lebih besar memang tersedia, misalnya 333 jam dari 542 penutur, tetapi berupa ujaran terbaca yang direkam dengan ponsel~\cite[hlm.~52--53]{kjartansson2018crowd} sehingga belum mewakili ujaran spontan sehari-hari.
+
+\emph{Audio-language model} (ALM) menawarkan pendekatan yang berbeda dari model akustik konvensional. ALM menggabungkan \emph{encoder} audio dengan model bahasa besar (LLM) sehingga transkripsi diperlakukan sebagai pembangkitan teks yang dikondisikan pada audio dan instruksi. Qwen2-Audio merupakan ALM terbuka dengan 8,2 miliar parameter~\cite[hlm.~3]{chu2024qwen2audio}, tetapi evaluasi ASR-nya terbatas pada bahasa Inggris, Mandarin, Kanton, dan Prancis~\cite[hlm.~5--6]{chu2024qwen2audio}. Kemampuan model terhadap bahasa Sunda karena itu perlu diukur dan diadaptasi. Adaptasi seluruh parameter tidak praktis pada GPU 16~GB, sehingga penelitian ini menggunakan QLoRA~\cite{dettmers2023qlora} yang hanya melatih \emph{adapter} berperingkat rendah di atas model terkuantisasi 4-bit.
+
+Penelitian ini memiliki tiga tujuan. Pertama, mengukur kinerja Qwen2-Audio-7B-Instruct tanpa adaptasi (\emph{zero-shot}) pada ujaran bahasa Sunda. Kedua, mengadaptasi model dengan QLoRA dan mengukur pengaruh \emph{preprocessing} audio, \emph{hyperparameter} pelatihan, cakupan modul LoRA, dan strategi \emph{decoding} secara terkontrol dengan uji statistik berpasangan. Ketiga, menganalisis pola kesalahan yang meliputi kata yang sering salah, pengaruh penutur, kualitas rekaman, kata jarang, serta perbedaan bahasa lisan dan bentuk tulisan.
 
 \section{Deskripsi Korpus}
 \label{sec:korpus}
-Korpus kelompok~\cite{corpus_bagasnoor} dan korpus pair~\cite{corpus_rafenmaxxx}.
+
+\subsection{Sumber dan Karakteristik}
+Data penelitian berasal dari dua korpus bahasa Sunda yang dikumpulkan pada Fase~1 oleh dua kelompok yang memilih teknik pemodelan yang sama. Korpus~A~\cite{corpus_bagasnoor} disusun oleh kelompok penulis dan berisi rekaman 10 penutur (5 laki-laki, 5 perempuan) yang terdiri atas penutur asli dan bukan penutur asli. Gaya ujarannya campuran antara ujaran spontan dan pembacaan naskah dengan topik utama rutinitas, kenangan, dan keresahan. Rekaman dilakukan di dalam ruangan dengan mikrofon \emph{headphone} atau \emph{earphone} dan sudah tersegmentasi per ujaran, dengan transkripsi huruf kecil tanpa tanda baca. Korpus~B~\cite{corpus_rafenmaxxx} juga berisi 10 penutur (5 laki-laki, 5 perempuan), tetapi seluruhnya berupa ujaran spontan yang dipancing dengan pertanyaan terbuka bertopik makanan, perjalanan, dan hobi. Korpus~B tersimpan sebagai 150 rekaman per sesi dengan 1.390 segmen bertanda waktu, dan transkripsinya menggunakan huruf kapital, tanda baca, serta huruf \emph{é}. Kedua korpus berformat WAV 16~kHz, mono, 16-bit, dan setiap berkas memiliki label kendali mutu \emph{Good}, \emph{Acceptable}, atau \emph{Reject}.
+
+Tabel~\ref{tab:korpus} merangkum data setelah pembersihan. Total data adalah 3.270 ujaran berdurasi 3,74 jam dengan 27.631 kata dan 4.486 kata unik. Rerata durasi ujaran adalah 4,02~detik pada Korpus~A dan 4,26~detik pada Korpus~B, dengan durasi terpanjang 29,0~detik.
+
+\begin{table}[t]
+\centering
+\caption{Statistik korpus setelah pembersihan per partisi data}
+\label{tab:korpus}
+\begin{tabular}{llrrrr}
+\toprule
+Korpus & Partisi & Penutur & Ujaran & Jam & Kata \\
+\midrule
+A & latih   & 6  & 1.213 & 1,26 & 9.520 \\
+  & validasi& 2  & 360   & 0,46 & 2.850 \\
+  & uji     & 2  & 319   & 0,39 & 2.474 \\
+B & latih   & 6  & 763   & 0,96 & 6.832 \\
+  & validasi& 2  & 275   & 0,37 & 2.888 \\
+  & uji     & 2  & 340   & 0,30 & 3.067 \\
+\midrule
+Total & latih   & 12 & 1.976 & 2,22 & 16.352 \\
+      & validasi& 4  & 635   & 0,83 & 5.738 \\
+      & uji     & 4  & 659   & 0,69 & 5.541 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pembagian Data}
+Data dibagi secara \emph{speaker-independent} sehingga penutur pada data validasi dan data uji tidak pernah muncul pada data latih. Penutur dikelompokkan ke dalam empat strata berdasarkan korpus dan jenis kelamin, masing-masing berisi lima penutur. Dari setiap strata, satu penutur dipilih secara acak (\emph{seed} 42) untuk data validasi, satu untuk data uji, dan tiga untuk data latih. Pembulatan rasio 0,8 : 0,1 : 0,1 per strata dengan minimal satu penutur per partisi menghasilkan 12, 4, dan 4 penutur, atau sekitar 60\%, 19\%, dan 20\% ujaran. Stratifikasi ini menjamin kedua korpus dan kedua jenis kelamin terwakili pada setiap partisi. Data validasi digunakan untuk memilih \emph{checkpoint} dan konfigurasi terbaik, sedangkan data uji hanya digunakan untuk pelaporan akhir.
+
+Strategi ini memiliki dua keterbatasan. Pertama, hanya terdapat satu pembagian tetap, bukan validasi silang $k$-fold per penutur, karena satu kali \emph{fine-tuning} membutuhkan 3,3 sampai 4,4 jam pada GPU T4 sehingga tujuh konfigurasi dengan beberapa fold melampaui kuota komputasi yang tersedia. Kedua, data uji hanya berisi empat penutur sehingga estimasi kinerja sangat bergantung pada karakteristik penutur tersebut. Keterbatasan kedua ditangani dengan selang kepercayaan berbasis \emph{resampling} per penutur pada Bagian~\ref{sec:skenario}. Selain itu, 23,9\% token kata pada data uji dan 16,3\% pada data validasi tidak muncul pada data latih (\emph{out-of-vocabulary}, OOV), yang menunjukkan tingginya keragaman leksikal ujaran spontan.
 
 \section{Teknik Pemodelan}
 \label{sec:teknik}
+Teknik yang dipilih adalah ALM dengan model Qwen2-Audio-7B-Instruct karena tiga pertimbangan. Pertama, ALM memanfaatkan pengetahuan bahasa dari LLM yang telah dilatih pada teks multibahasa, sehingga keluaran teks tidak perlu dipelajari dari awal seperti lapisan keluaran pada model berbasis CTC. Kedua, transkripsi dapat dikendalikan melalui instruksi bahasa alami, yang sesuai dengan tahap \emph{pretraining} Qwen2-Audio yang mengganti \emph{hierarchical tags} dengan \emph{prompt} bahasa alami~\cite[hlm.~1, 3]{chu2024qwen2audio}. Ketiga, model yang sama dapat dievaluasi sebelum dan sesudah \emph{fine-tuning} sehingga kontribusi data bahasa Sunda dapat diukur langsung.
+
+Qwen2-Audio terdiri atas \emph{encoder} audio yang diinisialisasi dari Whisper-large-v3 dan LLM Qwen-7B~\cite[hlm.~3]{chu2024qwen2audio}. \emph{Encoder} Whisper merupakan \emph{encoder} Transformer dari arsitektur \emph{encoder-decoder} yang dilatih untuk ASR multibahasa~\cite[hlm.~28494]{radford2023whisper}, mengikuti pola arsitektur \emph{encoder-decoder} untuk ASR~\cite[bab~16, hlm.~8]{jurafsky2026slp}. Pada Qwen2-Audio, peran \emph{decoder} digantikan oleh LLM yang dilatih untuk memaksimalkan peluang token teks berikutnya,
+\begin{equation}
+  P_\theta\left(x_t \mid x_{<t}, \mathrm{Encoder}_\phi(a)\right),
+  \label{eq:objektif}
+\end{equation}
+dengan $a$ sebagai audio masukan dan $x_{<t}$ sebagai token teks sebelumnya~\cite[hlm.~3]{chu2024qwen2audio}. Versi \emph{Instruct} diperoleh melalui \emph{pretraining}, \emph{supervised fine-tuning}, dan \emph{direct preference optimization}~\cite[hlm.~3--4]{chu2024qwen2audio}. Dengan formulasi ini, ASR menjadi pencarian urutan teks $\hat{y}$ yang paling mungkin diberikan audio $a$ dan instruksi transkripsi $s$.
+
+Adaptasi dilakukan dengan LoRA, yaitu metode \emph{parameter-efficient fine-tuning} yang membekukan bobot model dan hanya memperbarui dekomposisi berperingkat rendah dari perubahan bobot~\cite[bab~8, hlm.~6]{jurafsky2026slp}. Untuk lapisan linear dengan bobot $W_0 \in \mathbb{R}^{d \times k}$, keluaran menjadi
+\begin{equation}
+  h = W_0 x + \frac{\alpha}{r} B A x,
+  \label{eq:lora}
+\end{equation}
+dengan $B \in \mathbb{R}^{d \times r}$, $A \in \mathbb{R}^{r \times k}$, dan $r \ll \min(d,k)$. $W_0$ dibekukan, $A$ diinisialisasi acak Gaussian, dan $B$ diinisialisasi nol sehingga model awal identik dengan model dasar~\cite[hlm.~4]{hu2022lora}. QLoRA memperluas LoRA dengan menyimpan bobot dasar dalam tipe data 4-bit NormalFloat (NF4), mengkuantisasi ulang konstanta kuantisasi (\emph{double quantization}), dan mengalirkan gradien melalui model 4-bit yang beku ke \emph{adapter} LoRA~\cite[hlm.~10088--10089]{dettmers2023qlora}. Bobot didekuantisasi ke tipe data komputasi 16-bit saat \emph{forward} dan \emph{backward pass}~\cite[hlm.~10092]{dettmers2023qlora}.
 
 \section{Arsitektur dan Konfigurasi Model}
 \label{sec:arsitektur}
+Model dasar yang digunakan adalah \texttt{Qwen/Qwen2-Audio-7B-Instruct} revisi \texttt{main} dari Hugging Face Hub~\cite{qwen2audio_hf}. Gambar~\ref{fig:arsitektur} memperlihatkan alur sistem. Audio 16~kHz diubah menjadi \emph{log-Mel spectrogram} 128 kanal dengan jendela 25~ms dan pergeseran 10~ms, lalu \emph{pooling} dengan \emph{stride} dua membuat setiap keluaran \emph{encoder} mewakili sekitar 40~ms audio~\cite[hlm.~3]{chu2024qwen2audio}. \emph{Encoder} audio terdiri atas 32 lapisan Transformer berdimensi 1.280 dan menerima audio maksimal 30~detik sesuai segmen pelatihan Whisper~\cite[hlm.~28493]{radford2023whisper}, dengan konfigurasi lapisan mengikuti berkas konfigurasi model~\cite{qwen2audio_hf}. Representasi audio diproyeksikan ke ruang \emph{embedding} LLM Qwen-7B (32 lapisan, dimensi 4.096) dan digabungkan dengan token instruksi dalam format percakapan. Instruksi yang digunakan pada seluruh konfigurasi adalah \textit{``Transcribe this audio in Sundanese. Return only the lowercase transcription without punctuation.''}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  blok/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, text width=34mm, fill=gray!8},
+  kecil/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, text width=24mm, fill=gray!8},
+  panah/.style={-{Stealth[length=2mm]}, thick},
+  node distance=4mm
+]
+\node[blok] (audio) {Audio 16~kHz, mono};
+\node[blok, below=of audio] (mel) {\emph{Log-Mel} 128 kanal\\(25~ms / 10~ms)};
+\node[blok, below=of mel] (enc) {\emph{Encoder} audio Whisper\\32 lapis + LoRA $q,k,v$\textsuperscript{*}};
+\node[blok, below=of enc] (pool) {\emph{Pooling} (\emph{stride} 2)\\dan proyektor linear};
+\node[kecil, right=6mm of mel] (inst) {Instruksi transkripsi};
+\node[kecil, below=of inst] (tok) {Tokenizer BPE\\Qwen};
+\node[blok, below=10mm of pool, xshift=14mm, text width=56mm] (llm) {LLM Qwen-7B (32 lapis, NF4 beku)\\+ LoRA $q,k,v,o$, \emph{gate}, \emph{up}, \emph{down}};
+\node[blok, below=of llm, text width=56mm] (out) {Transkripsi bahasa Sunda (\emph{autoregressive})};
+\draw[panah] (audio) -- (mel);
+\draw[panah] (mel) -- (enc);
+\draw[panah] (enc) -- (pool);
+\draw[panah] (inst) -- (tok);
+\draw[panah] (pool.south) -- ++(0,-3mm) -| ($(llm.north)+(-14mm,0)$);
+\draw[panah] (tok.south) |- ($(pool.south)+(20mm,-6mm)$) -- ($(llm.north)+(12mm,0)$);
+\draw[panah] (llm) -- (out);
+\end{tikzpicture}
+\caption{Alur sistem ASR berbasis Qwen2-Audio dengan QLoRA. Tanda * menunjukkan LoRA pada \emph{encoder} audio yang hanya digunakan pada konfigurasi R07.}
+\label{fig:arsitektur}
+\end{figure}
+
+Tabel~\ref{tab:konfigurasi} memuat konfigurasi \emph{baseline} QLoRA. Bobot dasar dikuantisasi ke NF4 dengan \emph{double quantization}, dengan tipe data komputasi fp16 karena GPU NVIDIA T4 (arsitektur Turing) tidak mendukung bfloat16 secara \emph{native}. LoRA dipasang pada seluruh proyeksi linear LLM, yaitu $q$, $k$, $v$, $o$, \emph{gate}, \emph{up}, dan \emph{down}, karena penerapan LoRA pada seluruh lapisan linear blok Transformer diperlukan untuk menyamai kinerja \emph{fine-tuning} penuh~\cite[hlm.~10105]{dettmers2023qlora}. Dengan $r=16$, jumlah parameter terlatih adalah 39,98 juta atau sekitar 0,49\% dari total parameter model. Konfigurasi dengan LoRA pada \emph{encoder} audio menambahkan \emph{adapter} pada proyeksi $q$, $k$, dan $v$ di 32 lapisan \emph{encoder}, sehingga parameter terlatih bertambah 3,93 juta menjadi 43,91 juta.
+
+\begin{table}[t]
+\centering
+\caption{Konfigurasi \emph{baseline} QLoRA dan inferensi}
+\label{tab:konfigurasi}
+\begin{tabular}{@{}p{30mm}p{50mm}@{}}
+\toprule
+Komponen & Nilai \\
+\midrule
+Kuantisasi & NF4, \emph{double quantization}, komputasi fp16 \\
+Modul LoRA & $q,k,v,o$, \emph{gate}, \emph{up}, \emph{down} di 32 lapis LLM \\
+$r$ / $\alpha$ / \emph{dropout} & 16 / 32 / 0,05 \\
+Parameter terlatih & 39.976.960 (0,49\%) \\
+\emph{Optimizer} & AdamW (\emph{fused}), \emph{weight decay} 0 \\
+\emph{Learning rate} & $4\times10^{-5}$, jadwal linear, \emph{warmup} 30 langkah \\
+\emph{Batch} efektif & 1 $\times$ akumulasi gradien 16 = 16 \\
+\emph{Epoch} / langkah & 3 / 372 \\
+Norma gradien maks. & 0,3 \\
+Penghematan memori & \emph{gradient checkpointing}, LoRA fp32 \\
+Evaluasi \emph{checkpoint} & \emph{loss} 100 ujaran validasi tiap 150 langkah \\
+\emph{Decoding} & \emph{greedy} dan \emph{beam search} ($k=3$) \\
+Token keluaran maks. & 63 \\
+Perangkat & Kaggle, 2 $\times$ NVIDIA T4 16~GB \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Implementasi dan Preprocessing}
 \label{sec:implementasi}
 
+\subsection{Pustaka dan Lingkungan}
+Seluruh eksperimen dijalankan pada Python 3.13 di Kaggle dengan pustaka pada Tabel~\ref{tab:pustaka}. Pemrosesan data dijalankan dengan pustaka yang sama pada lingkungan lokal Python 3.12. Seluruh kode prapemrosesan, pelatihan, inferensi, dan evaluasi tersedia pada repositori proyek.
+
+\begin{table}[t]
+\centering
+\caption{Pustaka dan kerangka kerja yang digunakan}
+\label{tab:pustaka}
+\begin{tabular}{@{}llp{36mm}@{}}
+\toprule
+Pustaka & Versi & Kegunaan \\
+\midrule
+PyTorch~\cite{paszke2019pytorch} & 2.11.0 & komputasi tensor, GPU \\
+Transformers~\cite{wolf2020transformers} & 5.20.2 & model, \emph{processor}, \emph{trainer} \\
+PEFT~\cite{mangrulkar2022peft} & 0.21.2 & LoRA, ganti \emph{adapter} \\
+bitsandbytes~\cite{bitsandbytes} & 0.50.2 & kuantisasi NF4 \\
+Accelerate~\cite{gugger2022accelerate} & 1.15.0 & penempatan model multi-GPU \\
+librosa~\cite{mcfee2015librosa} & 1.0.1 & baca dan \emph{resampling} audio, MFCC \\
+soundfile~\cite{soundfile} & 0.14.0 & tulis WAV PCM 16-bit \\
+Silero VAD~\cite{silero2024vad} & 6.2.1 & deteksi aktivitas suara \\
+pandas~\cite{mckinney2010pandas} & 3.1.1 & manifest dan tabel hasil \\
+jiwer~\cite{jiwer} & 4.0.0 & WER, CER, \emph{alignment} \\
+SciPy~\cite{virtanen2020scipy} & 1.18.1 & uji Wilcoxon \\
+RapidFuzz~\cite{rapidfuzz} & 3.14.6 & jarak edit karakter \\
+Gradio~\cite{abid2019gradio} & 6.32.0 & antarmuka demo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Penyeragaman dan Pembersihan Data}
+Kedua korpus diseragamkan ke dalam satu manifest berisi identitas ujaran, penutur, jenis kelamin, topik, durasi, label mutu, catatan kendali mutu, dan transkripsi. Audio Korpus~A dibaca ulang sebagai 16~kHz mono, sedangkan rekaman Korpus~B dipotong menjadi segmen ujaran berdasarkan tanda waktu anotasi. Identitas penutur diberi awalan korpus karena kedua korpus memakai kode S01 sampai S10. Pembersihan menghapus 14 ujaran berlabel \emph{Reject} dan 14 ujaran dengan durasi di luar rentang 0,5 sampai 30~detik, sedangkan filter RMS minimum $3\times10^{-3}$ dan filter transkripsi kosong tidak menghapus ujaran apa pun. Jumlah ujaran berkurang dari 3.298 menjadi 3.270.
+
+Transkripsi dinormalisasi agar kedua korpus memiliki konvensi yang sama dengan Korpus~A. Normalisasi meliputi penghapusan diakritik melalui dekomposisi Unicode (\emph{é} menjadi \emph{e}), konversi ke huruf kecil, penulisan angka tahun dengan kata, penggantian tanda baca dan tanda hubung dengan spasi, serta penggabungan spasi berulang. Fungsi normalisasi yang sama diterapkan pada referensi dan keluaran model sebelum WER dihitung, mengikuti praktik umum normalisasi teks dalam evaluasi ASR~\cite[bab~16, hlm.~22--23]{jurafsky2026slp}.
+
+\subsection{Preprocessing Audio dan Tokenisasi}
+Dua varian audio disiapkan. Varian dasar adalah audio hasil pembersihan dalam format PCM 16-bit 16~kHz. Varian kedua menerapkan Silero VAD~\cite{silero2024vad} dengan ambang bawaan 0,5 untuk menemukan awal segmen ucapan pertama dan akhir segmen ucapan terakhir, memotong hening di luar rentang tersebut dengan sisa 250~ms, lalu menormalisasi energi RMS ke $-20$~dBFS dengan batas puncak amplitudo 0,99. Target $-20$~dBFS dipilih dari analisis data eksploratif yang menunjukkan median RMS setelah VAD sebesar $-27{,}9$~dBFS dan persentil ke-90 sebesar $-19{,}2$~dBFS, sehingga sebagian besar ujaran dinaikkan levelnya tanpa \emph{clipping}. VAD hanya mengurangi total durasi dari 3,74 menjadi 3,67 jam karena ujaran sudah tersegmentasi.
+
+Fitur MFCC 13 koefisien hanya dihitung pada analisis data eksploratif untuk karakterisasi korpus dan tidak dimasukkan ke model. \emph{Encoder} Qwen2-Audio dilatih dengan \emph{log-Mel spectrogram} 128 kanal~\cite[hlm.~3]{chu2024qwen2audio}, yaitu keluaran \emph{mel filter bank} yang dilogaritmakan pada jendela 25~ms dengan pergeseran 10~ms~\cite[bab~15, hlm.~23--25]{jurafsky2026slp}, sehingga fitur dihitung otomatis oleh \emph{processor} model saat \emph{batch} dibentuk. Transkripsi ditokenisasi dengan tokenizer BPE Qwen berkosakata sekitar 152 ribu token~\cite[hlm.~6]{bai2023qwen}. Kosakata tidak diubah karena tokenisasi subkata menghilangkan masalah kata tak dikenal, dengan kata jarang direpresentasikan sebagai beberapa token~\cite[bab~2, hlm.~10, 13]{jurafsky2026slp}. Konsekuensinya, kata bahasa Sunda umumnya dipecah menjadi lebih banyak token daripada kata bahasa yang dominan pada data latih tokenizer.
+
+\subsection{Pelatihan}
+Setiap contoh latih disusun sebagai percakapan satu giliran. Giliran pengguna berisi audio dan instruksi transkripsi $s$, sedangkan giliran asisten berisi transkripsi ternormalisasi $y = (y_1, \dots, y_T)$ yang diakhiri token penutup giliran. Fungsi \emph{loss} adalah \emph{cross-entropy} yang hanya dihitung pada token jawaban,
+\begin{equation}
+  \mathcal{L} = -\sum_{t=1}^{T} \log P_\theta\left(y_t \mid y_{<t}, s, a\right),
+  \label{eq:loss}
+\end{equation}
+sedangkan token audio, instruksi, dan \emph{padding} diberi label pengabaian. \emph{Batch} latih memakai \emph{padding} kanan dan \emph{batch} inferensi memakai \emph{padding} kiri. Parameter LoRA disimpan dalam fp32 agar stabil pada pelatihan fp16. \emph{Loss} validasi dihitung pada 100 ujaran validasi acak setiap 150 langkah, dan \emph{checkpoint} dengan \emph{loss} validasi terendah dipilih sebagai \emph{adapter} akhir.
+
+\subsection{Inferensi dan Decoding}
+Inferensi memakai dua strategi. \emph{Greedy decoding} memilih token berpeluang tertinggi pada setiap langkah~\cite[bab~7, hlm.~20]{jurafsky2026slp}, sedangkan \emph{beam search} mempertahankan $k$ hipotesis terbaik pada setiap langkah~\cite[bab~13, hlm.~12]{jurafsky2026slp} dengan $k=3$. Pembangkitan berhenti pada token penutup giliran atau batas token keluaran
+\begin{equation}
+  n_{\max} = \max\left(16, \left\lceil 1{,}3 \cdot P_{99}(\ell) \right\rceil\right) = 63,
+  \label{eq:maxtoken}
+\end{equation}
+dengan $P_{99}(\ell)$ sebagai persentil ke-99 panjang token referensi validasi. Tidak ada \emph{repetition penalty} yang diterapkan. Keluaran dinormalisasi dengan fungsi yang sama seperti referensi, lalu disimpan per ujaran agar evaluasi dapat dilakukan tanpa inferensi ulang.
+
+\subsection{Demonstrasi Sistem}
+Sistem didemonstrasikan melalui antarmuka Gradio~\cite{abid2019gradio} yang berjalan di Kaggle. Model dasar 4-bit dimuat sekali, \emph{adapter} setiap konfigurasi dimuat dengan PEFT dan dipilih tanpa memuat ulang model, sedangkan kondisi \emph{zero-shot} diperoleh dengan menonaktifkan \emph{adapter}. Pengguna dapat mengunggah atau merekam audio, memilih konfigurasi dan strategi \emph{decoding}, serta membandingkan transkripsi beberapa konfigurasi pada audio yang sama.
+
 \section{Skenario Eksperimen}
 \label{sec:skenario}
+Eksperimen dirancang dengan mengubah satu faktor terhadap \emph{baseline} QLoRA pada setiap konfigurasi, seperti pada Tabel~\ref{tab:skenario}. Faktor yang diuji meliputi perbandingan model \emph{pretrained} dan hasil \emph{fine-tuning}, \emph{preprocessing} audio, \emph{learning rate}, kapasitas LoRA, jumlah \emph{epoch}, dan cakupan modul LoRA. \emph{Beam search} hanya dijalankan pada model \emph{zero-shot} dan \emph{baseline} QLoRA karena keterbatasan waktu komputasi inferensi.
+
+\begin{table}[t]
+\centering
+\caption{Skenario eksperimen}
+\label{tab:skenario}
+\begin{tabular}{@{}llp{38mm}l@{}}
+\toprule
+Kode & Tipe & Perubahan terhadap R02 & \emph{Decoding} \\
+\midrule
+R01 & \emph{zero-shot} & tanpa \emph{adapter} & \emph{greedy}, \emph{beam} 3 \\
+R02 & QLoRA & \emph{baseline} (Tabel~\ref{tab:konfigurasi}) & \emph{greedy}, \emph{beam} 3 \\
+R03 & QLoRA & audio VAD + normalisasi RMS & \emph{greedy} \\
+R04 & QLoRA & \emph{learning rate} $2\times10^{-5}$ & \emph{greedy} \\
+R05 & QLoRA & $r=8$, $\alpha=16$ & \emph{greedy} \\
+R06 & QLoRA & 4 \emph{epoch} (496 langkah) & \emph{greedy} \\
+R07 & QLoRA & LoRA pada LLM dan \emph{encoder} audio & \emph{greedy} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Metrik utama adalah WER dan CER pada tingkat korpus, yaitu total kesalahan dibagi total unit referensi,
+\begin{equation}
+  \mathrm{WER} = \frac{S + D + I}{N} \times 100\%,
+  \label{eq:wer}
+\end{equation}
+dengan $S$, $D$, dan $I$ sebagai jumlah substitusi, delesi, dan insersi hasil penjajaran jarak edit minimum, serta $N$ sebagai jumlah kata referensi~\cite[bab~16, hlm.~22]{jurafsky2026slp}. CER dihitung dengan cara yang sama pada tingkat karakter termasuk spasi. Karena insersi ikut dihitung, nilai WER dapat melebihi 100\%~\cite[hlm.~I-409]{bisani2004bootstrap}. Konfigurasi terbaik dipilih berdasarkan WER validasi.
+
+Ketidakpastian dan signifikansi diukur dengan tiga prosedur. Selang kepercayaan (SK) 95\% dihitung dengan \emph{percentile bootstrap} 1.000 kali, baik dengan \emph{resampling} ujaran maupun \emph{resampling} penutur, karena \emph{resampling} per kalimat cenderung menghasilkan selang yang terlalu optimis~\cite[hlm.~I-410]{bisani2004bootstrap}. Perbandingan dua sistem menggunakan \emph{paired bootstrap} 2.000 kali yang menghitung selisih kesalahan kedua sistem pada sampel \emph{bootstrap} yang identik~\cite[hlm.~I-411]{bisani2004bootstrap}, ditambah uji \emph{signed-rank} Wilcoxon~\cite{wilcoxon1945individual} pada jumlah kesalahan kata per ujaran. Nilai $p$ dikoreksi dengan prosedur Holm~\cite{holm1979simple} dalam setiap kelompok perbandingan, yaitu \emph{zero-shot} terhadap \emph{fine-tuning}, variasi terhadap \emph{baseline} QLoRA, dan \emph{greedy} terhadap \emph{beam search}. Suatu perbedaan dinyatakan signifikan jika kedua uji memberikan $p < 0{,}05$ setelah koreksi.
 
 \section{Hasil dan Evaluasi}
 \label{sec:hasil}
+Tabel~\ref{tab:hasil} menyajikan WER dan CER seluruh sistem. Konfigurasi terbaik berdasarkan data validasi adalah QLoRA dengan LoRA pada \emph{encoder} audio dan LLM menggunakan \emph{greedy decoding}, yang memperoleh WER 54,47\% dan CER 18,85\% pada data uji.
+
+\begin{table}[t]
+\centering
+\caption{WER dan CER (\%) seluruh sistem. SK 95\% WER uji berasal dari \emph{bootstrap} ujaran}
+\label{tab:hasil}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Validasi} & \multicolumn{3}{c}{Uji} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-7}
+Kode & \emph{Decoding} & WER & CER & WER & CER & SK 95\% WER \\
+\midrule
+R01 & \emph{greedy} & 78,49 & 35,15 & 84,55 & 43,06 & [82,61; 86,54] \\
+R01 & \emph{beam} 3 & 78,90 & 36,35 & 88,20 & 47,10 & [85,13; 91,26] \\
+R02 & \emph{greedy} & 44,89 & 16,84 & 60,84 & 22,84 & [58,85; 62,95] \\
+R02 & \emph{beam} 3 & 39,93 & 14,46 & 56,11 & 20,15 & [54,10; 58,12] \\
+R03 & \emph{greedy} & 43,97 & 16,34 & 60,01 & 21,99 & [57,95; 61,97] \\
+R04 & \emph{greedy} & 48,20 & 16,99 & 64,14 & 22,84 & [62,24; 66,01] \\
+R05 & \emph{greedy} & 46,04 & 16,99 & 61,45 & 22,31 & [59,47; 63,37] \\
+R06 & \emph{greedy} & 43,24 & 16,23 & 60,86 & 22,36 & [58,87; 62,85] \\
+R07 & \emph{greedy} & \textbf{38,11} & \textbf{13,26} & \textbf{54,47} & \textbf{18,85} & [52,58; 56,39] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zero-Shot terhadap Fine-Tuning}
+\emph{Fine-tuning} dengan sekitar dua jam data latih memberikan perbaikan terbesar di antara seluruh faktor yang diuji. Kondisi \emph{zero-shot} menghasilkan WER uji 84,55\% dan CER 43,06\%, dengan proporsi delesi 18,93\% kata referensi karena model sering meringkas atau menulis ulang ujaran. \emph{Baseline} QLoRA menurunkan WER menjadi 60,84\% dan delesi menjadi 6,12\%. Seluruh konfigurasi \emph{fine-tuning} lebih baik secara signifikan daripada \emph{zero-shot} pada data validasi dan uji, dengan penurunan WER uji antara 20,41 dan 30,08 poin.
+
+\subsection{Pengaruh Variasi Eksperimen}
+Cakupan modul LoRA merupakan satu-satunya faktor yang memberikan perbaikan signifikan pada kedua partisi data. Tabel~\ref{tab:efek} merangkum selisih WER terhadap \emph{baseline} QLoRA, sedangkan Gambar~\ref{fig:loss} memperlihatkan \emph{loss} validasi selama pelatihan. Penambahan LoRA pada \emph{encoder} audio menurunkan WER sebesar 6,78 poin pada data validasi dan 6,37 poin pada data uji, dengan tambahan hanya 3,93 juta parameter. Konfigurasi ini juga mencapai \emph{loss} validasi terendah, yaitu 0,97. Hasil ini menunjukkan bahwa hambatan utama terletak pada representasi akustik, bukan hanya pada pemodelan bahasa, yang konsisten dengan sangat sedikitnya data bahasa Sunda pada pelatihan Whisper~\cite[hlm.~28517]{radford2023whisper} sebagai asal \emph{encoder} Qwen2-Audio.
+
+\begin{table}[t]
+\centering
+\caption{Selisih WER (poin) terhadap R02 \emph{greedy}. Tanda $^\dagger$ menunjukkan signifikan setelah koreksi Holm}
+\label{tab:efek}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Kode & Faktor & $\Delta$ Val & $\Delta$ Uji & \emph{Loss} val \\
+\midrule
+R03 & VAD + RMS & $-0{,}92$ & $-0{,}83$ & 1,09 \\
+R04 & \emph{learning rate} $2\times10^{-5}$ & $+3{,}31^\dagger$ & $+3{,}30^\dagger$ & 1,23 \\
+R05 & $r=8$ & $+1{,}15$ & $+0{,}61$ & 1,18 \\
+R06 & 4 \emph{epoch} & $-1{,}66^\dagger$ & $+0{,}02$ & 1,12 \\
+R07 & LoRA \emph{encoder} + LLM & $-6{,}78^\dagger$ & $-6{,}37^\dagger$ & 0,97 \\
+R02 & \emph{beam} 3 & $-4{,}97^\dagger$ & $-4{,}73^\dagger$ & 1,13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=50mm,
+  xlabel={Langkah pelatihan}, ylabel={\emph{Loss} validasi},
+  xmin=130, xmax=510, ymin=0.94, ymax=1.42,
+  xtick={150,300,372,450,496},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  legend style={font=\scriptsize, at={(0.5,-0.32)}, anchor=north, legend columns=6, draw=none},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  grid=major, grid style={gray!25}, mark size=1.5pt
+]
+\addplot[black, mark=*] coordinates {(150,1.237) (300,1.129) (372,1.134)};
+\addlegendentry{R02}
+\addplot[blue, mark=square*] coordinates {(150,1.195) (300,1.094) (372,1.095)};
+\addlegendentry{R03}
+\addplot[red, mark=triangle*] coordinates {(150,1.391) (300,1.238) (372,1.233)};
+\addlegendentry{R04}
+\addplot[orange, mark=diamond*] coordinates {(150,1.312) (300,1.178) (372,1.178)};
+\addlegendentry{R05}
+\addplot[violet, dashed, mark=pentagon*] coordinates {(150,1.230) (300,1.119) (450,1.151) (496,1.150)};
+\addlegendentry{R06}
+\addplot[teal, thick, mark=otimes*] coordinates {(150,1.056) (300,0.974) (372,0.976)};
+\addlegendentry{R07}
+\end{axis}
+\end{tikzpicture}
+\caption{\emph{Loss} validasi (100 ujaran) selama \emph{fine-tuning}. \emph{Checkpoint} terbaik dipilih dari nilai terendah setiap konfigurasi.}
+\label{fig:loss}
+\end{figure}
+
+Variasi \emph{hyperparameter} lain tidak memberikan perbaikan yang dapat digeneralisasi. Penurunan \emph{learning rate} menjadi $2\times10^{-5}$ menaikkan WER secara signifikan sebesar 3,3 poin pada kedua partisi, dan \emph{checkpoint} terbaiknya berada pada langkah terakhir dengan \emph{loss} validasi tertinggi. Pola ini menandakan \emph{underfitting} dalam anggaran tiga \emph{epoch}. Penurunan \emph{rank} menjadi 8 memperburuk WER kurang dari 1,2 poin secara tidak signifikan meskipun parameter terlatih berkurang separuh, yang sejalan dengan hipotesis bahwa perubahan bobot selama adaptasi memiliki \emph{intrinsic rank} rendah~\cite[hlm.~2]{hu2022lora}. Penambahan menjadi empat \emph{epoch} menurunkan WER validasi secara signifikan sebesar 1,66 poin, tetapi tidak mengubah WER uji. \emph{Loss} validasinya mencapai minimum pada langkah 300 lalu naik menjadi 1,15, sehingga pelatihan tambahan mulai menghasilkan \emph{overfitting} yang tidak bermanfaat bagi penutur baru.
+
+\emph{Preprocessing} VAD dan normalisasi RMS menurunkan WER sekitar 0,9 poin pada kedua partisi, tetapi perbedaan ini tidak signifikan. Efek yang kecil dapat dijelaskan oleh kondisi data. Ujaran sudah tersegmentasi sehingga VAD hanya membuang 1,8\% durasi, dan seluruh rekaman dilakukan di dalam ruangan sehingga variasi level energi tidak menjadi sumber kesalahan utama.
+
+\subsection{Strategi Decoding}
+Pengaruh \emph{beam search} bergantung pada tingkat adaptasi model. Pada \emph{baseline} QLoRA, \emph{beam search} dengan $k=3$ menurunkan WER uji secara signifikan sebesar 4,73 poin, terutama melalui penurunan substitusi dari 48,40\% menjadi 44,79\%. Pada kondisi \emph{zero-shot}, \emph{beam search} justru menaikkan WER uji sebesar 3,65 poin dan menggandakan proporsi insersi dari 4,93\% menjadi 10,92\%, karena model yang belum teradaptasi lebih sering menghasilkan keluaran panjang dan berulang. Kombinasi \emph{beam search} dengan konfigurasi terbaik belum dijalankan sehingga potensi perbaikan gabungan keduanya belum terukur.
+
+\subsection{Generalisasi ke Penutur Baru}
+Ketidakpastian estimasi kinerja jauh lebih besar daripada yang ditunjukkan oleh \emph{bootstrap} ujaran. WER uji seluruh sistem hasil \emph{fine-tuning} 15 sampai 18 poin lebih tinggi daripada WER validasi meskipun konfigurasi dipilih tanpa melihat data uji. SK 95\% WER uji sistem terbaik dengan \emph{resampling} penutur adalah [43,78; 63,60], lebih dari lima kali lebih lebar daripada SK \emph{resampling} ujaran [52,58; 56,39]. Temuan ini sesuai dengan pengamatan Bisani dan Ney bahwa selang tingkat kalimat terlalu optimis~\cite[hlm.~I-410]{bisani2004bootstrap}, sehingga perbandingan antarkonfigurasi pada penelitian ini lebih tepat dibaca sebagai perbandingan relatif pada empat penutur uji yang sama.
 
 \section{Analisis Kesalahan}
 \label{sec:analisis}
+Analisis kesalahan dilakukan pada data uji untuk sistem terbaik, dengan model \emph{zero-shot} dan \emph{baseline} QLoRA sebagai pembanding. Tabel~\ref{tab:contoh} memperlihatkan contoh hasil pengenalan. Perbandingan antarsistem pada satu ujaran memperlihatkan efek adaptasi secara jelas. Ujaran \textit{``jadi ya mun dipikir pikir deui''} ditranskripsikan sebagai \textit{``dadiyapikirerey''} oleh model \emph{zero-shot}, \textit{``henteu dia mun dinya pikeur''} oleh \emph{baseline} QLoRA, dan benar sempurna oleh sistem terbaik.
+
+\begin{table*}[t]
+\centering
+\caption{Contoh hasil pengenalan sistem terbaik (R07) pada data uji}
+\label{tab:contoh}
+\begin{tabular}{@{}lp{62mm}p{62mm}rr@{}}
+\toprule
+Ujaran & Transkripsi Referensi & Prediksi Model & WER & CER \\
+\midrule
+A-S02-0118 & abdi lahirna di jakarta & abdi lahirna di jakarta & 0,0 & 0,0 \\
+B-S03-0114 & jadi ya mun dipikir pikir deui & jadi ya mun dipikir pikir deui & 0,0 & 0,0 \\
+A-S09-0007 & tapi ari geus kadenge sora adzan ti masjid caket bumi abdi teu tiasa sare deui & tapi ari geus kadenge soraya azan ti masjid caket bumi abdi teh ti asah sare deui & 33,3 & 7,7 \\
+B-S03-0072 & bener bener luar biasa endah & bene bene luar biasa endah & 40,0 & 7,1 \\
+A-S02-0001 & assalamualaikum warrahmatullahi wabarakatuh & salamu alaikum warohmatullah wa barokatuh & 166,7 & 18,6 \\
+B-S08-0071 & kadaharan hasunda anupang dipikara sekuranteh & adaharan haseude anu pang dipikarese ku rame teh & 160,0 & 26,7 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Kata yang Sering Salah Dikenali}
+Kesalahan sistem terbaik didominasi oleh kata fungsi pendek dan pasangan kata yang hanya berbeda satu fonem. Tabel~\ref{tab:substitusi} memuat substitusi yang paling sering. Pasangan \textit{teh} dan \textit{teu} serta \textit{anu} dan \textit{nu} melibatkan partikel dan kata penghubung yang pendek dan cenderung diucapkan tanpa tekanan dalam ujaran spontan. Kata \textit{di} muncul 90 kali dengan tingkat kesalahan 32\%, sedangkan delesi dan insersi terbanyak juga berupa partikel seperti \textit{na}, \textit{di}, \textit{nya}, dan \textit{teh}. Sebanyak 22,2\% substitusi hanya berbeda satu karakter dari kata referensi, naik dari 13,1\% pada model \emph{zero-shot}. Kenaikan ini menunjukkan bahwa setelah \emph{fine-tuning} sebagian besar kesalahan bergeser dari kata yang sama sekali berbeda menjadi kesalahan ejaan atau vokal.
+
+\begin{table}[t]
+\centering
+\caption{Substitusi kata paling sering pada R07 (data uji)}
+\label{tab:substitusi}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Referensi & Prediksi & Frekuensi & Jarak edit \\
+\midrule
+orang & urang & 50 & 1 \\
+jeng & jeung & 33 & 1 \\
+ata & atawa & 7 & 2 \\
+jelma & jalma & 5 & 1 \\
+teh & teu & 5 & 1 \\
+anu & nu & 5 & 1 \\
+nyah & nya & 5 & 1 \\
+piken & pikeun & 4 & 1 \\
+menang & meunang & 3 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Bahasa Lisan dan Bentuk Penulisan}
+Sebagian kesalahan bukan berasal dari salah dengar, melainkan dari perbedaan konvensi penulisan. Bentuk \textit{orang}, \textit{jeng}, \textit{ata}, dan \textit{piken} hampir hanya muncul pada transkripsi penutur perempuan Korpus~B di data uji, masing-masing 72, 46, 7, dan 5 kali, sedangkan penutur lain menuliskan \textit{urang}, \textit{jeung}, \textit{atawa}, dan \textit{pikeun}. Model menuliskan bentuk yang umum pada data latih sehingga dihitung salah. Sebagai diagnostik, penyamaan keempat varian tersebut pada referensi dan prediksi menurunkan WER uji sistem terbaik dari 54,47\% menjadi 52,36\%. Transkripsi penutur yang sama juga memuat penggabungan kata seperti \textit{kerboga} untuk \textit{keur boga} dan \textit{anuaya} untuk \textit{anu aya}. Fenomena ini sejalan dengan pengamatan bahwa bahasa daerah di Indonesia memiliki beberapa ortografi Latin yang diucapkan sama, misalnya \textit{punten} dan \textit{punteun} pada bahasa Sunda~\cite[hlm.~7232]{aji2022one}.
+
+Kata serapan bahasa Arab dan campur kode menjadi sumber kesalahan berikutnya. Kata \textit{allah} muncul 20 kali dan selalu salah, misalnya ditranskripsikan sebagai \textit{auluh} atau \textit{awaloh}, sedangkan salam pembuka pada Tabel~\ref{tab:contoh} ditulis dengan transliterasi yang berbeda dari referensi. Campur kode dengan bahasa Indonesia dan Inggris, yang umum dalam percakapan sehari-hari~\cite[hlm.~7232]{aji2022one}, juga muncul pada referensi, misalnya \textit{sharing} yang dikenali sebagai \textit{sareng}. Pada arah sebaliknya, model \emph{zero-shot} cenderung mengindonesiakan ujaran, misalnya \textit{biasana} menjadi \textit{biasanya} dan \textit{atawa} menjadi \textit{atau}, dan menghasilkan kata \textit{yang} 25 kali padahal referensi hanya memuatnya 7 kali.
+
+\subsection{Pengaruh Penutur, Korpus, dan Gaya Bicara}
+Perbedaan antarpenutur merupakan sumber variasi kinerja terbesar. Tabel~\ref{tab:penutur} menunjukkan bahwa WER sistem terbaik berkisar antara 37,94\% dan 67,65\%, atau selisih hampir 30 poin antara penutur terbaik dan terburuk. Penutur perempuan Korpus~B memperoleh perbaikan terkecil dari LoRA \emph{encoder}, yaitu 3,3 poin, karena sebagian besar kesalahannya berasal dari konvensi transkripsi, bukan dari aspek akustik. Pada tingkat korpus, WER sistem terbaik pada Korpus~B mencapai 63,09\%, jauh di atas Korpus~A sebesar 43,78\%. Perbedaan ini merupakan gabungan dari gaya bicara spontan penuh pada Korpus~B, konvensi transkripsi yang berbeda, serta variasi dialek dan aksen. Ketiga faktor tersebut tidak dapat dipisahkan karena metadata tidak mencatat asal daerah penutur. Perbedaan WER antara penutur perempuan (56,75\%) dan laki-laki (51,04\%) juga tidak dapat ditafsirkan sebagai efek jenis kelamin karena setiap kelompok hanya berisi dua penutur.
+
+\begin{table}[t]
+\centering
+\caption{WER (\%) data uji per penutur}
+\label{tab:penutur}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Penutur & JK & Ujaran & R01 & R02 & R07 \\
+\midrule
+A-S02 & P & 244 & 81,66 & 53,66 & 46,40 \\
+A-S09 & L & 75  & 73,79 & 43,68 & 37,94 \\
+B-S03 & L & 173 & 93,30 & 67,04 & 57,98 \\
+B-S08 & P & 167 & 84,88 & 70,99 & 67,65 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Kualitas Rekaman dan Durasi Ujaran}
+Pengaruh kualitas rekaman terhadap WER terlihat, tetapi sampelnya terbatas. Pada gabungan data validasi dan uji, ujaran berlabel \emph{Acceptable} memiliki WER 49,83\% pada sistem terbaik, lebih tinggi daripada ujaran \emph{Good} sebesar 45,95\%, tetapi hanya terdapat 65 ujaran \emph{Acceptable}. Ujaran bercatatan audio terpotong memperoleh WER 54,36\%, dibandingkan 45,93\% pada ujaran tanpa catatan. Catatan derau latar seperti suara kipas hanya terdapat pada penutur data latih, sehingga pengaruh derau tidak dapat diukur langsung. Durasi ujaran berpengaruh lebih jelas. WER sistem terbaik pada ujaran di bawah 2~detik mencapai 60,74\%, sedangkan pada ujaran 10~detik atau lebih hanya 35,29\%, karena ujaran pendek memberikan konteks akustik dan linguistik yang sedikit bagi LLM.
+
+\subsection{Kata Jarang}
+Frekuensi kata pada data latih merupakan prediktor kesalahan yang kuat setelah \emph{fine-tuning}. Gambar~\ref{fig:frekuensi} memperlihatkan bahwa tingkat kesalahan kata pada kondisi \emph{zero-shot} relatif datar antara 75\% dan 86\%, sedangkan pada sistem hasil \emph{fine-tuning} tingkat kesalahan turun monoton seiring naiknya frekuensi kata. Pada sistem terbaik, kata OOV memiliki tingkat kesalahan 81,96\%, sedangkan kata yang muncul minimal 50 kali hanya 25,00\%. Karena kata OOV mencakup 23,9\% token uji, kata tersebut menyumbang 39,8\% dari seluruh substitusi dan delesi. Pola ini menunjukkan bahwa adaptasi QLoRA terutama mempelajari kosakata yang terlihat selama pelatihan dan belum banyak meningkatkan kemampuan menuliskan kata baru dari bunyinya.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=6pt, width=\columnwidth, height=48mm,
+  symbolic x coords={OOV,1--2,3--9,10--49,$\geq$50},
+  xtick=data, ymin=0, ymax=100,
+  xlabel={Frekuensi kata pada data latih}, ylabel={Kesalahan kata (\%)},
+  legend style={font=\scriptsize, at={(0.5,-0.32)}, anchor=north, legend columns=3, draw=none},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  ymajorgrids, grid style={gray!25}, enlarge x limits=0.15
+]
+\addplot[fill=gray!30] coordinates {(OOV,86.04) (1--2,78.69) (3--9,75.51) (10--49,81.43) ($\geq$50,75.56)};
+\addlegendentry{R01}
+\addplot[fill=gray!65] coordinates {(OOV,84.53) (1--2,68.71) (3--9,58.35) (10--49,45.21) ($\geq$50,30.25)};
+\addlegendentry{R02}
+\addplot[fill=black!85] coordinates {(OOV,81.96) (1--2,62.38) (3--9,50.57) (10--49,39.22) ($\geq$50,25.00)};
+\addlegendentry{R07}
+\end{axis}
+\end{tikzpicture}
+\caption{Tingkat kesalahan kata referensi (substitusi dan delesi) pada data uji berdasarkan frekuensi kata pada data latih.}
+\label{fig:frekuensi}
+\end{figure}
+
+\subsection{Halusinasi Keluaran}
+Halusinasi khas ALM muncul pada kondisi \emph{zero-shot} dan hilang setelah \emph{fine-tuning}. Dengan \emph{greedy decoding}, model \emph{zero-shot} menghasilkan karakter non-Latin pada 20 ujaran uji, misalnya aksara Han, Kana, dan Arab yang menggantikan sebagian atau seluruh ujaran. Dengan \emph{beam search}, model yang sama menghasilkan 11 keluaran yang lebih dari dua kali panjang referensi dan 9 keluaran dengan pengulangan frasa. Beberapa keluaran bahkan berupa kalimat bahasa Inggris tentang instruksi itu sendiri atau parafrasa bahasa Indonesia yang tidak berkaitan dengan audio. Sistem terbaik tidak menghasilkan keluaran non-Latin, keluaran kosong, keluaran terlalu panjang, maupun pengulangan pada data uji.
 
 \section{Kesimpulan dan Keterbatasan}
 \label{sec:kesimpulan}
+Qwen2-Audio-7B-Instruct tanpa adaptasi belum mampu mentranskripsikan bahasa Sunda dengan WER uji 84,55\%, disertai halusinasi dan kecenderungan mengindonesiakan ujaran. QLoRA dengan sekitar dua jam data latih menurunkan WER secara signifikan menjadi 60,84\%. Faktor yang paling berpengaruh adalah adaptasi \emph{encoder} audio, yang menghasilkan WER 54,47\% dan CER 18,85\%, sedangkan variasi \emph{learning rate}, \emph{rank}, jumlah \emph{epoch}, dan \emph{preprocessing} VAD dengan normalisasi RMS tidak memberikan perbaikan yang dapat digeneralisasi ke penutur baru. \emph{Beam search} meningkatkan kinerja model hasil \emph{fine-tuning} tetapi memperburuk model \emph{zero-shot}. Kesalahan yang tersisa didominasi oleh kata jarang, variasi ejaan transkripsi, campur kode, dan perbedaan antarpenutur.
+
+Penelitian ini memiliki beberapa keterbatasan. Pembagian data hanya satu kali dengan empat penutur uji sehingga SK tingkat penutur masih lebar. Setiap konfigurasi dilatih dengan satu \emph{seed}, dan \emph{loss} validasi untuk pemilihan \emph{checkpoint} hanya dihitung pada 100 ujaran. \emph{Beam search} belum diterapkan pada konfigurasi terbaik, dan interaksi antarfaktor belum diuji karena setiap konfigurasi hanya mengubah satu faktor. Inkonsistensi ejaan antar-transkripsi belum dikoreksi pada data referensi, sehingga sebagian kesalahan yang terhitung bukan kesalahan pengenalan. Metadata juga tidak mencatat asal dialek penutur sehingga pengaruh dialek belum dapat diisolasi.
 
 \section{Saran Perbaikan}
 \label{sec:saran}
+Beberapa perbaikan dapat dilakukan pada penelitian selanjutnya.
+\begin{enumerate}
+  \item Menyeragamkan ortografi transkripsi kedua korpus dengan pedoman ejaan bahasa Sunda yang sama, terutama untuk varian kata fungsi, segmentasi kata, dan transliterasi kata serapan bahasa Arab.
+  \item Menambah data latih dari korpus terbuka bahasa Sunda~\cite{kjartansson2018crowd} untuk mengurangi kata OOV, dengan tetap mengevaluasi pada ujaran spontan.
+  \item Menggabungkan LoRA \emph{encoder} dengan \emph{beam search}, memperluas LoRA ke lapisan \emph{feed-forward} \emph{encoder} dan proyektor, serta menguji kombinasi faktor secara faktorial.
+  \item Menerapkan validasi silang $k$-fold per penutur dan beberapa \emph{seed} agar estimasi kinerja dan uji signifikansi tidak bergantung pada empat penutur uji.
+  \item Menerapkan augmentasi data pada fitur akustik seperti SpecAugment~\cite[hlm.~2613]{park2019specaugment} untuk meningkatkan ketahanan terhadap variasi penutur dan kondisi rekaman.
+\end{enumerate}
 
-\section*{Repository}
-Kode, transkrip, metadata, dan pembagian data: \url{https://github.com/nazihnajmudin/IF4071-ASR-Bahasa-Sunda}.
+\section*{Repositori}
+Kode sumber, transkripsi, metadata, dan dokumentasi pembagian data tersedia pada \url{https://github.com/nazihnajmudin/IF4071-ASR-Bahasa-Sunda}. \emph{Adapter} hasil \emph{fine-tuning} setiap konfigurasi tersedia pada \url{https://drive.google.com/drive/folders/1gl8UgVtYAkzQdn1ERmPaEqXwpsNWXSLb}.
 
-%%% ===============================================================================
-%%% Bibliography
-%%% ===============================================================================
-
-% trigger a \newpage just before the given reference
-% number - used to balance the columns on the last page
-% adjust value as needed - may need to be readjusted if
-% the document is modified later
-%\IEEEtriggeratref{8}
-% The "triggered" command can be changed if desired:
-%\IEEEtriggercmd{\enlargethispage{-5in}}
-
-% Enable to reduce spacing between bibitems (source: https://tex.stackexchange.com/a/25774)
-% \def\IEEEbibitemsep{0pt plus .5pt}
-
-% IEEEtranN (the natbib compatible bst file) extended by the DOI, as the IEEE Reference Guide asks for
 \bibliographystyle{IEEEtranN-doi}
-% argument is your BibTeX string definitions and bibliography database(s)
 \bibliography{paper}
-
 
 \end{document}
